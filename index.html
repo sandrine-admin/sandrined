@@ -244,9 +244,12 @@
     .contact-links small { color: var(--faint); margin-left: auto; }
     form { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1.3rem; display: grid; gap: .9rem; }
     label { font-family: var(--mono); font-size: .8rem; color: var(--muted); display: grid; gap: .35rem; }
-    input, textarea { font: inherit; font-family: var(--body); color: var(--ink); background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: .65rem .75rem; }
+    input, textarea, select { font: inherit; font-family: var(--body); color: var(--ink); background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: .65rem .75rem; }
     input:focus, textarea:focus { outline: none; border-color: var(--accent); }
     textarea { min-height: 130px; resize: vertical; }
+    select { font-family: var(--mono); color: var(--ink); background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: .6rem .6rem; }
+    .tool input[type=number] { font-family: var(--mono); width: 100%; }
+    .tool .btn { cursor: pointer; font-size: .82rem; padding: .55rem .8rem; }
     form .btn { justify-self: start; cursor: pointer; }
 
     /* Pied de page */
@@ -257,7 +260,45 @@
     .foot a:hover { color: var(--ink); }
     .status { display: inline-flex; align-items: center; gap: .45rem; }
     .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+    /* Boîte à outils */
+    .tools { display: grid; gap: 1rem; }
+    @media (min-width: 900px) { .tools { grid-template-columns: repeat(2, 1fr); } }
+    .tool { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1.3rem 1.4rem; display: grid; gap: .8rem; align-content: start; }
+    .tool h3 { font-family: var(--display); font-size: 1.15rem; margin: 0; }
+    .tool > p { margin: 0; color: var(--muted); font-size: .94rem; }
+    .tool input[type=text] { font-family: var(--mono); width: 100%; }
+    .out { font-family: var(--mono); font-size: .84rem; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: .8rem .9rem; display: grid; grid-template-columns: 9.5rem 1fr; gap: .2rem .8rem; }
+    .out dt { color: var(--accent-2); }
+    .out dd { margin: 0; overflow-wrap: anywhere; }
+    .out.err { display: block; color: var(--amber); }
+    @media (max-width: 440px) { .out { grid-template-columns: 1fr; } .out dd { margin-bottom: .3rem; } }
+    .perm { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: .84rem; }
+    .perm th, .perm td { border-bottom: 1px solid var(--line); padding: .4rem .3rem; text-align: center; }
+    .perm th:first-child, .perm td:first-child { text-align: left; color: var(--muted); font-weight: 400; }
+    .perm th { color: var(--faint); font-weight: 500; }
+    @media (max-width: 480px) { .tool { padding: 1.1rem 1rem; } .perm { font-size: .74rem; } .perm th, .perm td { padding: .35rem .15rem; } }
+    .perm input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    .row { display: flex; gap: .7rem; align-items: end; flex-wrap: wrap; }
+    .row label { flex: 1 1 8rem; }
+    .cmdline { font-family: var(--mono); font-size: .86rem; background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: .55rem .75rem; color: var(--accent); overflow-wrap: anywhere; }
+    @media (min-width: 900px) { .tool-wide { grid-column: 1 / -1; } .tool-wide .check { grid-template-columns: repeat(2, 1fr); column-gap: 2rem; } }
+    .check { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+    .check label { display: flex; gap: .6rem; align-items: flex-start; font-family: var(--body); font-size: .93rem; color: var(--ink); cursor: pointer; }
+    .check input { margin-top: .3rem; width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+    .check small { color: var(--faint); display: block; font-size: .84rem; }
+    .progress { font-family: var(--mono); font-size: .8rem; color: var(--faint); }
+    .qr { display: grid; place-items: center; background: #fff; border-radius: 8px; padding: 14px; min-height: 120px; color: #333; font-family: var(--mono); font-size: .82rem; text-align: center; }
+    .qr svg { width: 100%; max-width: 220px; height: auto; }
+    .qr .ssid { margin-top: .4rem; color: #222; }
+    .warn { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: .45rem; font-size: .9rem; }
+    .warn li { padding: .45rem .7rem; border-radius: 6px; background: var(--amber-soft); color: var(--ink); border-left: 3px solid var(--amber); }
+    .warn li.ok { background: var(--accent-soft); border-left-color: var(--accent); }
+    .host { font-family: var(--mono); font-size: .95rem; overflow-wrap: anywhere; }
+    .host b { color: var(--accent); }
+    @media print { body * { visibility: hidden; } #wf-qr, #wf-qr * { visibility: visible; } #wf-qr { position: fixed; left: 0; top: 0; width: 100%; padding: 2cm; } #wf-qr svg { max-width: 10cm; } }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -270,6 +311,7 @@
         <a href="#projets">~/projets</a>
         <a href="#lab">~/lab</a>
         <a href="#parcours">~/parcours</a>
+        <a href="#outils">~/outils</a>
         <a href="#contact">~/contact</a>
         <a class="ext" href="documentation.html">~/docs ↗</a>
       </nav>
@@ -484,6 +526,7 @@
               <div class="skill-row"><b>sécurité</b><span>OpenBao, PKI et TLS, Wazuh, Cloudflare Access</span></div>
               <div class="skill-row"><b>cloud</b><span>AWS (VPC, EC2, S3, RDS, SQS, ECR, KMS), Azure / Entra ID</span></div>
               <div class="skill-row"><b>réseau</b><span>DNS, VLAN, Cisco, Cloudflare Tunnel</span></div>
+              <div class="skill-row"><b>humain</b><span>Accompagnement d'une équipe au quotidien, procédures écrites, support aux utilisateurs</span></div>
             </div>
           </div>
 
@@ -509,12 +552,125 @@
       </div>
     </section>
 
+    <!-- 04 OUTILS -->
+    <section class="block" id="outils">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-tag"><span>04</span>~/outils</div>
+          <h2>Boîte à outils</h2>
+          <p class="sec-intro">Des outils pratiques pour tout le monde, et quelques-uns pour les informaticiens. Tout se calcule dans votre navigateur ; la seule exception, le contrôle de fuite, n'envoie qu'un fragment d'empreinte, jamais votre mot de passe.</p>
+        </div>
+
+        <div class="tools">
+          <div class="tool">
+            <h3>Ce lien est-il suspect ?</h3>
+            <p>Collez un lien reçu par mail ou SMS : l'outil montre vers quel site il mène vraiment et signale les pièges classiques. Le lien n'est <strong>pas</strong> ouvert.</p>
+            <label>lien<input type="text" id="url-in" placeholder="https://..." spellcheck="false" autocomplete="off"></label>
+            <div id="url-out" aria-live="polite"></div>
+          </div>
+
+          <div class="tool">
+            <h3>Mon mot de passe a-t-il fuité ?</h3>
+            <p>Vérifie si un mot de passe apparaît dans les fuites de données connues (base <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noopener">Have I Been Pwned</a>). Le mot de passe ne quitte <strong>jamais</strong> votre appareil : seuls les 5 premiers caractères de son empreinte SHA-1 sont envoyés.</p>
+            <label>mot de passe<input type="password" id="hibp-in" autocomplete="off" spellcheck="false"></label>
+            <div class="row"><button class="btn" type="button" id="hibp-go">vérifier</button><label style="flex:none;flex-direction:row;display:flex;align-items:center;gap:.4rem"><input type="checkbox" id="hibp-show" style="width:auto">afficher</label></div>
+            <div class="cmdline" id="hibp-out" style="color:var(--muted)">Le résultat s'affichera ici.</div>
+          </div>
+
+          <div class="tool tool-wide">
+            <h3>Générateur de mot de passe</h3>
+            <p>Aléatoire cryptographique, généré dans votre navigateur. Une phrase de passe est plus facile à taper et tout aussi solide.</p>
+            <div class="row">
+              <label>type<select id="pw-type"><option value="phrase">phrase de passe</option><option value="mdp">mot de passe</option></select></label>
+              <label>longueur<input type="number" id="pw-len" value="8" min="3" max="64"></label>
+            </div>
+            <div class="row">
+              <div class="cmdline" id="pw-out" style="flex:1 1 14rem"></div>
+              <button class="btn" type="button" id="pw-new">régénérer</button>
+              <button class="btn" type="button" id="pw-copy">copier</button>
+            </div>
+            <div class="progress" id="pw-info"></div>
+          </div>
+
+          <div class="tool">
+            <h3>QR code Wi-Fi</h3>
+            <p>Pour vos invités : ils scannent le code avec l'appareil photo de leur téléphone et sont connectés, sans taper le mot de passe. À imprimer et poser près de la box.</p>
+            <div class="row">
+              <label>nom du réseau (SSID)<input type="text" id="wf-ssid" autocomplete="off" spellcheck="false"></label>
+              <label>sécurité<select id="wf-sec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">aucune</option></select></label>
+            </div>
+            <label>mot de passe du Wi-Fi<input type="text" id="wf-pass" autocomplete="off" spellcheck="false"></label>
+            <label style="flex-direction:row;display:flex;align-items:center;gap:.4rem"><input type="checkbox" id="wf-hidden" style="width:auto">réseau masqué</label>
+            <div id="wf-qr" class="qr" aria-live="polite"></div>
+            <div class="row"><button class="btn" type="button" id="wf-print">imprimer</button><button class="btn" type="button" id="wf-dl">télécharger (PNG)</button></div>
+          </div>
+
+          <div class="tool">
+            <h3>Temps de téléchargement</h3>
+            <p>Combien de temps pour télécharger ou envoyer un fichier selon votre connexion ? Attention : les débits sont en <strong>bits</strong> (Mb/s), les fichiers en <strong>octets</strong> (Mo, Go) : il y a un facteur 8.</p>
+            <div class="row">
+              <label>taille<input type="number" id="dl-size" value="4" min="0" step="any"></label>
+              <label>unité<select id="dl-unit"><option value="1e6">Mo</option><option value="1e9" selected>Go</option><option value="1e12">To</option></select></label>
+            </div>
+            <div class="row">
+              <label>débit<input type="number" id="dl-speed" value="100" min="0" step="any"></label>
+              <label>unité<select id="dl-sunit"><option value="1e6" selected>Mb/s</option><option value="1e9">Gb/s</option></select></label>
+            </div>
+            <dl class="out" id="dl-out" aria-live="polite"></dl>
+          </div>
+
+          <div class="tool">
+            <h3>Calculateur de sous-réseau IPv4</h3>
+            <p>Saisissez une adresse avec son préfixe, par exemple <code class="mono">192.168.10.37/26</code>.</p>
+            <label>adresse/préfixe<input type="text" id="cidr" value="192.168.10.37/26" spellcheck="false" autocomplete="off" inputmode="decimal"></label>
+            <dl class="out" id="cidr-out" aria-live="polite"></dl>
+          </div>
+
+          <div class="tool">
+            <h3>Droits Linux : chmod</h3>
+            <p>Cochez les droits ou tapez la valeur en chiffres : les deux restent synchronisés.</p>
+            <table class="perm">
+              <thead><tr><th></th><th>lecture (r)</th><th>écriture (w)</th><th>exécution (x)</th></tr></thead>
+              <tbody>
+                <tr><td>propriétaire</td><td><input type="checkbox" data-b="256" aria-label="propriétaire lecture"></td><td><input type="checkbox" data-b="128" aria-label="propriétaire écriture"></td><td><input type="checkbox" data-b="64" aria-label="propriétaire exécution"></td></tr>
+                <tr><td>groupe</td><td><input type="checkbox" data-b="32" aria-label="groupe lecture"></td><td><input type="checkbox" data-b="16" aria-label="groupe écriture"></td><td><input type="checkbox" data-b="8" aria-label="groupe exécution"></td></tr>
+                <tr><td>autres</td><td><input type="checkbox" data-b="4" aria-label="autres lecture"></td><td><input type="checkbox" data-b="2" aria-label="autres écriture"></td><td><input type="checkbox" data-b="1" aria-label="autres exécution"></td></tr>
+              </tbody>
+            </table>
+            <div class="row">
+              <label>valeur<input type="text" id="oct" value="640" maxlength="3" spellcheck="false" autocomplete="off" inputmode="numeric"></label>
+              <label>symbolique<input type="text" id="sym" readonly></label>
+            </div>
+            <div class="cmdline" id="chmod-cmd"></div>
+            <p id="chmod-note" style="margin:0;color:var(--muted);font-size:.9rem"></p>
+          </div>
+
+          <div class="tool tool-wide">
+            <h3>Avant de publier un service sur Internet</h3>
+            <p>La liste que je suis moi-même, tirée de mes erreurs. Cochez au fur et à mesure.</p>
+            <ul class="check" id="check">
+              <li><label><input type="checkbox"><span>Pas de port ouvert sur la box<small>Un tunnel sortant (Cloudflare Tunnel, par exemple) plutôt qu'une redirection de port.</small></span></label></li>
+              <li><label><input type="checkbox"><span>Une couche d'accès devant l'interface d'administration<small>Cloudflare Access ou équivalent, avec MFA : le mot de passe du service ne suffit pas.</small></span></label></li>
+              <li><label><input type="checkbox"><span>MFA sur le compte du service lui-même<small>Et un compte d'administration distinct du compte du quotidien.</small></span></label></li>
+              <li><label><input type="checkbox"><span>HTTPS vérifié jusqu'au serveur<small>Un vrai certificat (public ou PKI interne), sans désactiver la vérification.</small></span></label></li>
+              <li><label><input type="checkbox"><span>Seule l'interface utile est publiée<small>Pas d'outil d'administration secondaire (phpMyAdmin, consoles…) exposé par accident.</small></span></label></li>
+              <li><label><input type="checkbox"><span>Aucun mot de passe dans les fichiers ou le code<small>Un coffre à secrets ou, au minimum, un gestionnaire de mots de passe.</small></span></label></li>
+              <li><label><input type="checkbox"><span>Une sauvegarde testée par une restauration<small>Une sauvegarde jamais restaurée n'est pas une sauvegarde vérifiée.</small></span></label></li>
+              <li><label><input type="checkbox"><span>Les anciens accès supprimés<small>Tunnels, noms d'hôte et connecteurs oubliés : chacun reste une porte d'entrée.</small></span></label></li>
+            </ul>
+            <div class="progress" id="check-prog" aria-live="polite"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
     <!-- 04 CONTACT -->
     <section class="block" id="contact" style="border-bottom:0">
       <div class="wrap contact">
         <div>
           <div class="sec-head" style="margin-bottom:0">
-            <div class="sec-tag"><span>04</span>~/contact</div>
+            <div class="sec-tag"><span>05</span>~/contact</div>
             <h2>Parlons de votre infrastructure</h2>
             <p class="sec-intro">Une question sur un projet, un guide qui ne marche pas chez vous, ou une opportunité en administration système ? Écrivez-moi.</p>
           </div>
@@ -539,7 +695,7 @@
     <div class="wrap foot">
       <span class="status"><i aria-hidden="true"></i>© 2026 Sandrine Defontaine · publié avec GitHub Pages</span>
       <nav aria-label="Plan du site">
-        <a href="#projets">projets</a><a href="#lab">lab</a><a href="#parcours">parcours</a><a href="#contact">contact</a><a href="documentation.html">docs</a><a href="#accueil">↑ haut</a>
+        <a href="#projets">projets</a><a href="#lab">lab</a><a href="#parcours">parcours</a><a href="#outils">outils</a><a href="#contact">contact</a><a href="documentation.html">docs</a><a href="#accueil">↑ haut</a>
       </nav>
       <span>Visites mesurées avec Google Analytics.</span>
     </div>
@@ -589,6 +745,198 @@
       root.setAttribute('data-theme', suivant);
       try { localStorage.setItem('theme', suivant); } catch (e) {}
     });
+
+    // Lien suspect
+    (function () {
+      var inp = document.getElementById('url-in'), out = document.getElementById('url-out');
+      var raccourcis = ['bit.ly','tinyurl.com','t.co','goo.gl','ow.ly','is.gd','buff.ly','rebrand.ly','cutt.ly','shorturl.at','t.ly','rb.gy','s.id'];
+      var marques = ['paypal','amazon','apple','microsoft','office','outlook','google','netflix','facebook','instagram','whatsapp','bpost','itsme','belfius','ing','kbc','bnp','argenta','proximus','orange','voo','telenet','dhl','ups','fedex','mypension','myminfin','ameli','impots','laposte','colissimo'];
+      function el(tag, txt, cls) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+      function analyser() {
+        out.innerHTML = ''; var v = inp.value.trim(); if (!v) return;
+        var u; try { u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : 'http://' + v); } catch (e) { out.appendChild(el('p', "Ce n'est pas un lien valide.", '')); return; }
+        var h = u.hostname.toLowerCase().replace(/\.$/, ''), parts = h.split('.'), alertes = [];
+        var estIP = /^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h.indexOf(':') !== -1 || /^\[/.test(h);
+        var principal = estIP ? h : parts.slice(-2).join('.');
+        if (!estIP && parts.length >= 3 && /^(co|com|org|net|gov|ac|gouv)$/.test(parts[parts.length - 2])) principal = parts.slice(-3).join('.');
+        var d = el('div'); d.appendChild(el('div', 'Ce lien mène en réalité vers :', 'progress'));
+        var hd = el('div', '', 'host'); var avant = h.slice(0, h.length - principal.length);
+        hd.appendChild(document.createTextNode(avant)); hd.appendChild(el('b', principal)); d.appendChild(hd); out.appendChild(d);
+        if (u.protocol === 'http:' && /^https?:/i.test(v)) alertes.push("Pas de chiffrement (http et non https) : ne saisissez jamais de mot de passe ni de carte bancaire.");
+        if (!/^(https?|mailto):$/.test(u.protocol)) alertes.push("Protocole inhabituel (" + u.protocol + ") : méfiance.");
+        if (u.username || u.password || v.replace(/^[a-z]+:\/\//i, '').split('/')[0].indexOf('@') !== -1) alertes.push("Le lien contient un « @ » avant l'adresse : tout ce qui est avant est ignoré, le vrai site est celui indiqué ci-dessus.");
+        if (estIP) alertes.push("Le lien pointe vers une adresse IP au lieu d'un nom de site : les vrais services n'envoient presque jamais ce genre de lien.");
+        if (h.split('.').some(function (p) { return p.indexOf('xn--') === 0; })) alertes.push("Nom écrit avec des caractères spéciaux (punycode « xn-- ») : il peut imiter un vrai nom avec des lettres d'un autre alphabet.");
+        if (raccourcis.indexOf(h) !== -1) alertes.push("Lien raccourci : impossible de savoir où il mène sans l'ouvrir. Demandez le lien complet à l'expéditeur.");
+        var sous = avant.replace(/\.$/, '');
+        var imite = marques.filter(function (m) { return new RegExp('(^|[.-])' + m + '([.-]|$)').test(sous) || (new RegExp('(^|-)' + m + '(-|$)').test(principal.split('.')[0]) && principal.split('.')[0] !== m); });
+        if (imite.length) alertes.push("Le nom « " + imite[0] + " » apparaît, mais le vrai site est « " + principal + " ». Vérifiez que c'est bien le site officiel.");
+        if (/\.(com|be|fr|org|net)\./.test(sous + '.')) alertes.push("Un « .com », « .be »… se trouve au milieu du nom : astuce classique pour faire croire à un autre site.");
+        if (parts.length > 4 && !estIP) alertes.push("Beaucoup de sous-domaines : le début du nom sert souvent à tromper.");
+        if (v.length > 200) alertes.push("Lien très long : il peut cacher sa vraie destination.");
+        if (/%[0-9a-f]{2}/i.test(u.hostname)) alertes.push("Nom de site encodé : méfiance.");
+        var ul = el('ul', '', 'warn');
+        if (!alertes.length) ul.appendChild(el('li', "Aucun piège classique détecté. Ça ne prouve pas que le site est sûr : vérifiez que « " + principal + " » est bien le site officiel, et dans le doute, passez par l'application ou en tapant l'adresse vous-même.", 'ok'));
+        alertes.forEach(function (a) { ul.appendChild(el('li', a)); });
+        out.appendChild(ul);
+      }
+      inp.addEventListener('input', analyser);
+      inp.value = 'https://www.belfius.be.securite-client.xyz/login'; analyser();
+    })();
+
+    // Fuite de mot de passe (Have I Been Pwned, k-anonymat)
+    (function () {
+      var inp = document.getElementById('hibp-in'), out = document.getElementById('hibp-out');
+      document.getElementById('hibp-show').addEventListener('change', function () { inp.type = this.checked ? 'text' : 'password'; });
+      function verifier() {
+        var v = inp.value; if (!v) { out.textContent = 'Tapez un mot de passe.'; return; }
+        if (!window.crypto || !crypto.subtle) { out.textContent = 'Votre navigateur ne permet pas ce calcul.'; return; }
+        out.style.color = 'var(--muted)'; out.textContent = 'Vérification…';
+        crypto.subtle.digest('SHA-1', new TextEncoder().encode(v)).then(function (buf) {
+          var hex = Array.from(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+          var debut = hex.slice(0, 5), fin = hex.slice(5);
+          return fetch('https://api.pwnedpasswords.com/range/' + debut, { headers: { 'Add-Padding': 'true' } }).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (t) {
+            var n = 0; t.split('\n').some(function (l) { var p = l.trim().split(':'); if (p[0] === fin) { n = parseInt(p[1], 10); return true; } return false; });
+            if (n > 0) { out.style.color = 'var(--amber)'; out.textContent = 'Trouvé ' + n.toLocaleString('fr-BE') + ' fois dans des fuites. Ne l\'utilisez plus, et changez-le partout où vous l\'utilisez.'; }
+            else { out.style.color = 'var(--accent)'; out.textContent = 'Absent des fuites connues. Bon signe, mais pas une garantie : utilisez-le pour un seul site.'; }
+          });
+        }).catch(function () { out.style.color = 'var(--amber)'; out.textContent = 'Le service ne répond pas pour le moment. Réessayez plus tard.'; });
+      }
+      document.getElementById('hibp-go').addEventListener('click', verifier);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') verifier(); });
+    })();
+
+    // QR code Wi-Fi
+    (function () {
+      var ssid = document.getElementById('wf-ssid'), sec = document.getElementById('wf-sec'), pass = document.getElementById('wf-pass'),
+          hid = document.getElementById('wf-hidden'), box = document.getElementById('wf-qr');
+      function esc(x) { return x.replace(/([\;,:"])/g, '\\$1'); }
+      function texte() { var t = 'WIFI:T:' + sec.value + ';S:' + esc(ssid.value) + ';'; if (sec.value !== 'nopass') t += 'P:' + esc(pass.value) + ';'; if (hid.checked) t += 'H:true;'; return t + ';'; }
+      var qr = null;
+      function dessiner() {
+        pass.disabled = sec.value === 'nopass';
+        if (!ssid.value) { box.textContent = 'Indiquez le nom du réseau.'; qr = null; return; }
+        if (typeof qrcode === 'undefined') { box.textContent = 'Chargement…'; return; }
+        qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+        qr = qrcode(0, 'M'); qr.addData(texte(), 'Byte'); qr.make();
+        box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+        var n = document.createElement('div'); n.className = 'ssid'; n.textContent = 'Wi-Fi : ' + ssid.value; box.appendChild(n);
+      }
+      [ssid, sec, pass, hid].forEach(function (e) { e.addEventListener('input', dessiner); e.addEventListener('change', dessiner); });
+      document.getElementById('wf-print').addEventListener('click', function () { if (qr) window.print(); });
+      document.getElementById('wf-dl').addEventListener('click', function () {
+        if (!qr) return; var c = 10, m = 4, n = qr.getModuleCount(), w = (n + 2 * m) * c, cv = document.createElement('canvas');
+        cv.width = w; cv.height = w; var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); g.fillStyle = '#000';
+        for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (qr.isDark(y, x)) g.fillRect((x + m) * c, (y + m) * c, c, c);
+        var a = document.createElement('a'); a.download = 'wifi-qr.png'; a.href = cv.toDataURL('image/png'); a.click();
+      });
+      window.addEventListener('load', dessiner); dessiner();
+    })();
+
+    // Temps de téléchargement
+    (function () {
+      var ids = ['dl-size', 'dl-unit', 'dl-speed', 'dl-sunit'].map(function (i) { return document.getElementById(i); }), out = document.getElementById('dl-out');
+      function duree(s) {
+        if (!isFinite(s)) return '—'; if (s < 1) return 'moins d\'une seconde';
+        var j = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = Math.round(s % 60), r = [];
+        if (j) r.push(j + ' j'); if (h) r.push(h + ' h'); if (m) r.push(m + ' min'); if (sec && !j) r.push(sec + ' s'); return r.join(' ');
+      }
+      function maj() {
+        var octets = parseFloat(ids[0].value) * Number(ids[1].value), bits = parseFloat(ids[2].value) * Number(ids[3].value);
+        out.innerHTML = '';
+        if (!(octets > 0) || !(bits > 0)) { out.className = 'out err'; out.textContent = 'Indiquez une taille et un débit.'; return; }
+        out.className = 'out'; var t = octets * 8 / bits;
+        [['temps théorique', duree(t)], ['en pratique (≈ 80 %)', duree(t / 0.8)], ['soit', (bits / 8 / 1e6).toLocaleString('fr-BE', { maximumFractionDigits: 1 }) + ' Mo par seconde au maximum']].forEach(function (r) {
+          var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.textContent = r[1]; out.appendChild(dt); out.appendChild(dd);
+        });
+      }
+      ids.forEach(function (e) { e.addEventListener('input', maj); e.addEventListener('change', maj); }); maj();
+    })();
+
+    // Calculateur de sous-réseau
+    (function () {
+      var inp = document.getElementById('cidr'), out = document.getElementById('cidr-out');
+      function ip2s(n) { return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.'); }
+      function calc() {
+        var m = inp.value.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*\/\s*(\d{1,2})$/);
+        out.className = 'out'; out.innerHTML = '';
+        function err(t) { out.className = 'out err'; out.textContent = t; }
+        if (!m) return err("Format attendu : a.b.c.d/préfixe, par exemple 10.0.0.5/24");
+        var o = m.slice(1, 5).map(Number), p = Number(m[5]);
+        if (o.some(function (x) { return x > 255; })) return err("Chaque nombre de l'adresse va de 0 à 255.");
+        if (p > 32) return err("Le préfixe va de /0 à /32.");
+        var ip = ((o[0] << 24) | (o[1] << 16) | (o[2] << 8) | o[3]) >>> 0;
+        var mask = p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0;
+        var net = (ip & mask) >>> 0, bc = (net | (~mask >>> 0)) >>> 0;
+        var total = Math.pow(2, 32 - p), first, last, hosts;
+        if (p === 32) { first = last = net; hosts = '1 (adresse unique)'; }
+        else if (p === 31) { first = net; last = bc; hosts = '2 (lien point à point)'; }
+        else { first = net + 1; last = bc - 1; hosts = (total - 2).toLocaleString('fr-BE'); }
+        var priv = (o[0] === 10) || (o[0] === 172 && o[1] >= 16 && o[1] <= 31) || (o[0] === 192 && o[1] === 168);
+        var rows = [
+          ['réseau', ip2s(net) + '/' + p], ['masque', ip2s(mask)], ['masque inverse', ip2s(~mask >>> 0)],
+          ['diffusion', p >= 31 ? '—' : ip2s(bc)], ['première adresse', ip2s(first)], ['dernière adresse', ip2s(last)],
+          ['hôtes utilisables', hosts], ['type', priv ? 'privée (RFC 1918)' : (o[0] === 127 ? 'boucle locale' : (o[0] === 169 && o[1] === 254 ? 'lien local (APIPA)' : 'publique ou spéciale'))]
+        ];
+        rows.forEach(function (r) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.textContent = r[1]; out.appendChild(dt); out.appendChild(dd); });
+      }
+      inp.addEventListener('input', calc); calc();
+    })();
+
+    // chmod
+    (function () {
+      var boxes = document.querySelectorAll('.perm input'), oct = document.getElementById('oct'),
+          sym = document.getElementById('sym'), cmd = document.getElementById('chmod-cmd'), note = document.getElementById('chmod-note');
+      var notes = { '600': 'Fichier privé : seul le propriétaire lit et écrit (clés, fichiers de secrets).', '640': 'Le propriétaire écrit, le groupe lit, les autres rien : bien pour une configuration partagée avec un service.',
+        '644': 'Lisible par tous, modifiable par le propriétaire : fichier public classique (certificat, page web).', '700': 'Dossier ou script privé.', '750': 'Script ou dossier utilisable par le groupe, invisible pour les autres.',
+        '755': 'Script ou dossier lisible et exécutable par tous.', '777': 'Attention : tout le monde peut tout modifier. À éviter presque toujours.', '666': 'Attention : tout le monde peut modifier ce fichier.' };
+      function valeur() { var v = 0; boxes.forEach(function (b) { if (b.checked) v += Number(b.dataset.b); }); return v; }
+      function afficher(v) {
+        var s = '', l = 'rwxrwxrwx';
+        for (var i = 0; i < 9; i++) s += (v & (256 >> i)) ? l[i] : '-';
+        var o = v.toString(8); while (o.length < 3) o = '0' + o;
+        sym.value = s; cmd.textContent = 'chmod ' + o + ' fichier';
+        note.textContent = notes[o] || (v & 2 ? 'Attention : les « autres » peuvent écrire.' : '');
+        return o;
+      }
+      boxes.forEach(function (b) { b.addEventListener('change', function () { oct.value = afficher(valeur()); }); });
+      oct.addEventListener('input', function () {
+        if (!/^[0-7]{3}$/.test(oct.value)) { cmd.textContent = 'Trois chiffres de 0 à 7, par exemple 644'; note.textContent = ''; return; }
+        var v = parseInt(oct.value, 8); boxes.forEach(function (b) { b.checked = (v & Number(b.dataset.b)) !== 0; }); afficher(v);
+      });
+      oct.dispatchEvent(new Event('input'));
+    })();
+
+    // Mots de passe
+    (function () {
+      var mots = "abeille abricot acier agneau aile algue ancre ange anis arbre argent astre atlas aube avion azur badge baie balai banane barque bateau baton bison blason bocal bois bombe bonbon bouclier boussole branche brique brume bulle bureau cactus cadre caillou camion canard canon capsule caramel carte castor cerise chaine chameau chapeau chat chemin chene cible cigale citron clavier cloche clou cobalt colline comete compas coquille corail corbeau crayon cristal cuivre cygne dauphin delta desert diamant dragon dune eclair ecorce ecran ecureuil emeraude encre epee etoile faucon fenetre ferme fleuve foret fourmi fusee galaxie gazelle girafe glacier gland granit grenade griffon guitare hamac harpe herisson hibou horloge ile iris jade jardin jasmin kayak koala lac lampe lavande levier lezard licorne lime lion loupe lune lynx marbre marteau meteore miel mirage moulin mouette nuage oasis ocean olive orage orchidee ours palmier panda papillon perle phare piano pigeon pinceau planete plume pomme portail prairie prisme puzzle quartz radar radis raisin renard requin rivage robot rocher rubis sable safran saphir satellite saule silex sirene soleil sommet sphinx tambour tigre tonnerre topaze torche tortue toucan tulipe tunnel vague vallee vanille velours violon volcan voile zebre zenith".split(" ");
+      var typ = document.getElementById('pw-type'), len = document.getElementById('pw-len'), out = document.getElementById('pw-out'), info = document.getElementById('pw-info');
+      var jeu = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!#$%&*+-=?@_";
+      function hasard(n) { var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % n; }
+      function gen() {
+        var n = Math.max(3, Math.min(64, parseInt(len.value, 10) || 0)), t, bits;
+        if (typ.value === 'phrase') {
+          var w = []; for (var i = 0; i < n; i++) w.push(mots[hasard(mots.length)]);
+          t = w.join('-') + '-' + hasard(100); bits = n * Math.log2(mots.length) + Math.log2(100);
+        } else {
+          t = ''; for (var k = 0; k < n; k++) t += jeu[hasard(jeu.length)]; bits = n * Math.log2(jeu.length);
+        }
+        out.textContent = t;
+        info.textContent = '≈ ' + Math.round(bits) + ' bits d\'entropie · ' + (bits >= 80 ? 'très solide' : bits >= 60 ? 'solide' : 'trop faible, allongez');
+      }
+      typ.addEventListener('change', function () { len.value = typ.value === "phrase" ? 8 : 20; gen(); });
+      len.addEventListener('input', gen);
+      document.getElementById('pw-new').addEventListener('click', gen);
+      document.getElementById('pw-copy').addEventListener('click', function () { var b = this; if (navigator.clipboard) navigator.clipboard.writeText(out.textContent).then(function () { b.textContent = 'copié'; setTimeout(function () { b.textContent = 'copier'; }, 1500); }); });
+      gen();
+    })();
+
+    // Liste avant publication
+    (function () {
+      var cases = document.querySelectorAll('#check input'), prog = document.getElementById('check-prog');
+      function maj() { var n = 0; cases.forEach(function (c) { if (c.checked) n++; }); prog.textContent = n + ' / ' + cases.length + (n === cases.length ? ' · prêt à publier' : ' · vérifié'); }
+      cases.forEach(function (c) { c.addEventListener('change', maj); }); maj();
+    })();
 
     // Section en cours dans le menu
     if ('IntersectionObserver' in window) {
