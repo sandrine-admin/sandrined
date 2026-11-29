@@ -6,8 +6,9 @@
   <meta name="description" content="Portfolio de Sandrine, administratrice systèmes & support IT à Charleroi : gestion Active Directory, scripts PowerShell JML, réseau (CCNA), Docker et automatisation d'infrastructure.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,400,500,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 
   <!-- Open Graph -->
   <meta property="og:title" content="Sandrine – Administratrice Systèmes & Support IT">
@@ -33,168 +34,325 @@
 
   <style>
     :root {
-      --primary: #3b82f6;
-      --primary-dark: #1d4ed8;
-      --accent: #f97373;
-      --bg: #f3f4f6;
+      --paper:   #EEF1F4;   /* fond : gris froid de salle serveur */
+      --panel:   #FFFFFF;
+      --ink:     #18212E;   /* texte principal */
+      --muted:   #5A6577;
+      --line:    #CDD4DD;
+      --steel:   #26364A;   /* châssis du rack */
+      --signal:  #1F7A5C;   /* voyant « en service » */
+      --signal-soft: #DDEFE7;
+      --link:    #1C5D99;
+      --amber:   #B7791F;   /* en attente */
+      --amber-soft: #F6ECD9;
+      --off:     #8B95A5;   /* retiré */
+
+      --display: "Archivo", "Segoe UI", system-ui, sans-serif;
+      --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", Consolas, monospace;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     body {
       margin: 0;
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: #111827;
+      font-family: var(--body);
+      font-size: 1rem;
+      line-height: 1.6;
+      background: var(--paper);
+      color: var(--ink);
     }
+    a { color: var(--link); text-underline-offset: 0.18em; }
+    a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--link); outline-offset: 2px;
+    }
+    code {
+      font-family: var(--mono); font-size: 0.88em;
+      background: #E4E9EF; padding: 0.08em 0.35em; border-radius: 3px;
+    }
+
+    /* ---------- Barre du haut ---------- */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.8rem 2rem;
-      background: rgba(75, 90, 213, 0.06);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(238, 241, 244, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
     }
-    .topbar-left { display: flex; align-items: center; gap: 1.5rem; }
-    .logo { font-weight: 700; letter-spacing: 0.06em; font-size: 1rem; }
-    .topnav { display: flex; gap: 0.5rem; }
-    .nav-link {
-      font-size: 0.9rem;
-      text-decoration: none;
-      color: black;
-      padding: 0.35rem 0.7rem;
-      border-radius: 999px;
-      transition: background-color 0.15s ease, color 0.15s ease;
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0.7rem 1.5rem;
+      display: flex; align-items: center; gap: 1.5rem;
     }
-    .nav-link:hover { background: rgba(15, 23, 42, 0.03); color: black; }
-    .nav-link.active { background: rgba(75, 90, 213, 0.12); color: black; font-weight: 600; }
-    .topbar-right { display: flex; align-items: center; gap: 0.4rem; }
-    .top-icon {
-      width: 26px; height: 26px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.6);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 0.7rem; color: #6b7280; background: #fffdf8; cursor: default;
-      text-decoration: none;
+    .logo {
+      font-family: var(--display); font-weight: 750; font-stretch: 112%;
+      font-size: 1.15rem; color: var(--ink); text-decoration: none; letter-spacing: -0.01em;
     }
-    .top-icon:hover { border-color: #4b5ad5; color: #4b5ad5; }
-    main { max-width: 960px; margin: 1rem auto 3rem; padding: 0 1.5rem; }
+    .topnav { display: flex; gap: 0.15rem; flex-wrap: wrap; margin-left: auto; }
+    .topnav a {
+      font-size: 0.9rem; color: var(--ink); text-decoration: none;
+      padding: 0.3rem 0.6rem; border-radius: 4px;
+    }
+    .topnav a:hover { background: #E0E6ED; }
+    .social { display: flex; gap: 0.4rem; }
+    .social a {
+      width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--line); border-radius: 4px; color: var(--ink); background: var(--panel);
+    }
+    .social a:hover { border-color: var(--ink); }
+    .social svg { width: 16px; height: 16px; fill: currentColor; }
+    .menu-btn { display: none; }
+
+    @media (max-width: 860px) {
+      .topbar-inner { flex-wrap: wrap; }
+      .menu-btn {
+        display: inline-flex; margin-left: auto; font: inherit; font-size: 0.9rem;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+        padding: 0.35rem 0.8rem; cursor: pointer; color: var(--ink);
+      }
+      .topnav { display: none; width: 100%; order: 3; flex-direction: column; margin: 0; }
+      .topnav.open { display: flex; }
+      .topnav a { padding: 0.55rem 0.4rem; }
+    }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+
+    /* ---------- Hero ---------- */
     .hero {
-      background: radial-gradient(circle at top left, #eef2ff, #ffffff);
-      border-radius: 18px;
-      padding: 2.5rem 2.5rem 2rem;
-      box-shadow: 0 22px 55px rgba(15,23,42,0.18);
-      display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      gap: 2rem;
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 3rem; align-items: center; padding: 3.5rem 0 3rem;
     }
-    .hero h2 { margin-top: 0; font-size: 2.3rem; letter-spacing: 0.02em; }
-    .hero p.lead { font-size: 1.05rem; color: #4b5563; }
-    .tagline {
-      display: inline-block;
-      padding: 0.15rem 0.75rem;
-      border-radius: 999px;
-      background: rgba(75,90,213,0.07);
-      color: var(--primary-dark);
-      font-size: 0.8rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.08em;
-      margin-bottom: 0.7rem;
+    .hero h1 {
+      font-family: var(--display); font-weight: 780; font-stretch: 118%;
+      font-size: clamp(2.4rem, 5.4vw, 4rem); line-height: 1.02; letter-spacing: -0.025em;
+      margin: 0 0 1.2rem;
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
-    .badge { font-size: 0.8rem; padding: 0.35rem 0.8rem; border-radius: 999px; background: #eef0ff; color: var(--primary-dark); }
-    .badge.accent { background: #ffe4e4; color: #b43333; }
-    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; margin-top: 1.5rem; }
-    .skills-group-title { font-weight: 600; margin-bottom: 0.8rem; font-size: 0.95rem; }
-    .skill-item { margin-bottom: 0.6rem; }
-    .skill-label { font-size: 0.85rem; margin-bottom: 0.15rem; display: flex; align-items: center; gap: 0.35rem; }
-    .skill-bar { height: 6px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
-    .skill-bar-fill { height: 100%; background: #4b5563; border-radius: 999px; }
-    .cert-badges { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
-    .cert-badge-item {
-      background: #ffffff; border-radius: 12px; padding: 0.7rem 0.9rem;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
-      display: flex; flex-direction: column; align-items: center;
-      max-width: 180px; text-decoration: none;
+    .hero .role {
+      font-family: var(--display); font-stretch: 100%; font-weight: 500;
+      font-size: 1.2rem; color: var(--muted); margin: 0 0 1.2rem;
     }
-    .cert-badge-item img { height: 80px; display: block; }
-    .cert-badge-item span { margin-top: 0.4rem; font-size: 0.8rem; text-align: center; color: #374151; }
-    .hero-side { align-self: center; text-align: right; }
-    .hero-pill {
-      display: inline-block; padding: 0.6rem 1.2rem; border-radius: 999px;
-      background: #fff7f2; border: 1px dashed rgba(249,115,115,0.5);
-      color: #b43333; font-size: 0.8rem;
-    }
-    .links { margin-top: 1.5rem; }
+    .hero .lead { max-width: 34em; margin: 0 0 1.8rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
     .btn {
-      display: inline-block; padding: 0.7rem 1.4rem; border-radius: 999px;
-      text-decoration: none; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.03em;
-      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-block; padding: 0.7rem 1.25rem; border-radius: 4px;
+      font-weight: 600; font-size: 0.95rem; text-decoration: none;
     }
-    .btn-primary { background: var(--primary); color: #ffffff; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35); }
-    .btn-primary:hover { background: var(--primary-dark); color: #ffffff; transform: translateY(-1px); box-shadow: 0 14px 32px rgba(37, 99, 235, 0.45); }
-    .btn-ghost { border: 1px solid rgba(15, 23, 42, 0.18); color: #111827; margin-left: 0.6rem; background: #ffffff; }
-    .btn-ghost:hover { border-color: var(--primary); color: #111827; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12); }
-    section { margin-top: 2.5rem; }
-    #about { margin-top: 3rem; }
-    h3 { margin-bottom: 0.2rem; }
-    p.section-desc { margin-top: 0; color: #555; font-size: 0.95rem; }
-    section p.section-desc { margin-top: 1rem; }
-    ul { padding-left: 1.2rem; }
-    footer { text-align: center; color: #777; font-size: 0.85rem; padding: 1.5rem 0 2rem; }
-    @media (max-width: 800px) {
-      .hero { grid-template-columns: minmax(0, 1fr); text-align: left; }
-      .hero-side { text-align: left; }
+    .btn-main { background: var(--ink); color: #fff; }
+    .btn-main:hover { background: var(--steel); }
+    .btn-line { border: 1px solid var(--ink); color: var(--ink); }
+    .btn-line:hover { background: var(--panel); }
+
+    /* Le rack : l'élément fort de la page */
+    .rack {
+      margin: 0;
+      background: var(--steel); border-radius: 8px; padding: 0.9rem 0.9rem 0.7rem;
+      box-shadow: 0 1px 0 #3A4D66 inset, 0 18px 40px -18px rgba(24, 33, 46, 0.55);
+      color: #E8EDF3;
     }
-    #projets { background: transparent; padding: 0; box-shadow: none; }
-    .projects-list { list-style: none; padding-left: 0; margin-top: 1.5rem; }
-    .projects-list li { margin-bottom: 1.4rem; border-left: 3px solid rgba(75, 90, 213, 0.35); padding-left: 0.8rem; }
-    .projects-list h4 { margin: 0 0 0.2rem; font-size: 1.02rem; }
-    .project-meta { margin: 0 0 0.4rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; }
-    .projects-list p { margin: 0; font-size: 0.9rem; color: #374151; }
-    .analytics-badge {
-      position: fixed; right: 16px; bottom: 16px;
-      padding: 0.4rem 0.8rem; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.75); color: #f9fafb;
-      font-size: 0.75rem; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35); z-index: 50;
+    .rack-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 0 0.3rem 0.6rem; font-size: 0.82rem; color: #AFC0D3;
     }
-    .accordion-wrap { margin-top: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem; }
-    .accordion-item { border-radius: 10px; border: 1px solid rgba(148,163,184,0.3); background: #fff; overflow: hidden; }
-    .accordion-btn {
-      width: 100%; text-align: left; padding: 0.9rem 1rem;
-      background: none; border: none; font-family: inherit; font-size: 0.95rem;
-      font-weight: 600; cursor: pointer; display: flex;
-      justify-content: space-between; align-items: center; color: #111827;
+    .rack-head strong { font-family: var(--display); font-stretch: 110%; color: #fff; font-size: 0.95rem; font-weight: 650; }
+    .rack ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .unit {
+      display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 0.75rem;
+      background: #1C2939; border: 1px solid #34465D; border-radius: 3px;
+      padding: 0.55rem 0.75rem; line-height: 1.35;
     }
-    .accordion-btn span { font-size: 1.1rem; transition: transform 0.2s; }
-    .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
-    .accordion-inner { padding: 0 1rem 1rem; font-size: 0.9rem; color: #374151; }
-    .glossary-grid { display: grid; grid-template-columns: 160px 1fr; gap: 0.5rem 1rem; margin: 0; }
-    dt { font-weight: 600; }
-    dd { margin: 0; }
+    .unit .led {
+      width: 9px; height: 9px; border-radius: 50%; background: #3DDC97;
+      box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.15);
+    }
+    .unit .name { font-weight: 600; font-size: 0.93rem; color: #fff; }
+    .unit .what { font-size: 0.8rem; color: #9FB1C6; }
+    .unit .tech { font-family: var(--mono); font-size: 0.75rem; color: #9FB1C6; text-align: right; }
+    .unit.backup { background: transparent; border-style: dashed; }
+    .unit.backup .led { background: #7FA8D9; box-shadow: none; }
+    .rack-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      padding: 0.7rem 0.3rem 0.1rem; font-size: 0.82rem; color: #AFC0D3;
+    }
+    .rack-foot a { color: #fff; font-weight: 600; white-space: nowrap; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .rack .unit { animation: power 0.4s ease-out both; }
+      .rack .unit .led { animation: led 0.4s ease-out both; }
+      .rack .unit:nth-child(1), .rack .unit:nth-child(1) .led { animation-delay: 0.15s; }
+      .rack .unit:nth-child(2), .rack .unit:nth-child(2) .led { animation-delay: 0.3s; }
+      .rack .unit:nth-child(3), .rack .unit:nth-child(3) .led { animation-delay: 0.45s; }
+      .rack .unit:nth-child(4), .rack .unit:nth-child(4) .led { animation-delay: 0.6s; }
+      .rack .unit:nth-child(5), .rack .unit:nth-child(5) .led { animation-delay: 0.75s; }
+      .rack .unit:nth-child(6), .rack .unit:nth-child(6) .led { animation-delay: 0.9s; }
+      .rack .unit:nth-child(7), .rack .unit:nth-child(7) .led { animation-delay: 1.05s; }
+      @keyframes power { from { opacity: 0.35; } to { opacity: 1; } }
+      @keyframes led { from { background: #2B3B4F; box-shadow: none; } }
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 2rem; padding-top: 2.2rem; }
+    }
+    @media (max-width: 520px) {
+      .unit { grid-template-columns: 14px 1fr; row-gap: 0.15rem; }
+      .unit .tech { grid-column: 2; text-align: left; }
+    }
+
+    /* ---------- Sections ---------- */
+    .block { padding: 3rem 0 0.5rem; border-top: 1px solid var(--line); margin-top: 2.5rem; }
+    .block-head { display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 1.5rem; max-width: 46em; }
+    .block h2 {
+      font-family: var(--display); font-weight: 720; font-stretch: 112%;
+      font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.15; letter-spacing: -0.015em;
+      margin: 0 0 0.4rem;
+    }
+    .block .desc { color: var(--muted); margin: 0; }
+    h3 { font-family: var(--display); font-stretch: 105%; font-weight: 650; font-size: 1.12rem; line-height: 1.3; margin: 0 0 0.3rem; }
+    .prose { max-width: 42em; }
+    .prose p { margin: 0 0 1rem; }
+
+    /* ---------- Projets : un registre, pas des cartes ---------- */
+    .ledger { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+    .ledger > li {
+      display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 15rem);
+      gap: 1.5rem; padding: 1.3rem 0; border-bottom: 1px solid var(--line);
+    }
+    .ledger .body p { margin: 0 0 0.5rem; max-width: 40em; }
+    .ledger .stack { font-size: 0.85rem; color: var(--muted); padding-top: 0.15rem; }
+    .ledger .links { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; }
+    .ledger .links a {
+      font-size: 0.85rem; font-weight: 600; text-decoration: none;
+      padding: 0.3rem 0.75rem; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink);
+    }
+    .ledger .links a:hover { border-color: var(--ink); }
+    .ledger .links a.live { background: var(--signal); color: #fff; border-color: var(--signal); }
+    .status {
+      display: inline-flex; align-items: center; gap: 0.4rem; align-self: start;
+      font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 3px; white-space: nowrap;
+    }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .status.on { color: var(--signal); background: var(--signal-soft); }
+    .status.done { color: #4F5A6B; background: #E2E6EC; }
+    .status.wait { color: var(--amber); background: var(--amber-soft); }
+    @media (max-width: 760px) {
+      .ledger > li { grid-template-columns: 1fr; gap: 0.5rem; }
+    }
+
+    /* ---------- Compétences ---------- */
+    .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem 2.5rem; }
+    .skills h3 { margin-bottom: 0.8rem; }
+    .skill { margin-bottom: 0.7rem; }
+    .skill span { display: block; font-size: 0.9rem; margin-bottom: 0.25rem; }
+    .meter { height: 6px; background: #DCE2E9; border-radius: 2px; overflow: hidden; }
+    .meter i { display: block; height: 100%; background: var(--steel); }
+    .skills-note { font-size: 0.85rem; color: var(--muted); margin-top: 1.2rem; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
+    .tags li { font-size: 0.85rem; padding: 0.25rem 0.65rem; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); }
+    .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+
+    /* ---------- Certificats ---------- */
+    .certs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
+    .cert {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 0.8rem;
+      text-decoration: none; color: var(--ink);
+    }
+    a.cert:hover { border-color: var(--ink); }
+    .cert img { height: 84px; width: auto; }
+    .cert .emblem {
+      height: 84px; width: 84px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; font-family: var(--display); font-weight: 750; font-stretch: 115%;
+    }
+    .emblem.lf { background: #E3ECF7; color: #1C5D99; font-size: 1.05rem; line-height: 1.05; }
+    .emblem.phish { background: #F1EBDD; font-size: 2.2rem; }
+    .cert .title { font-size: 0.88rem; font-weight: 600; line-height: 1.35; }
+    .cert .meta { font-size: 0.78rem; color: var(--muted); }
+    .cert .status { margin-top: auto; }
+    .cert.new { border-color: #9DB9D8; }
+
+    /* ---------- Accordéons natifs (astuces, notes, glossaire) ---------- */
+    .stack-list { display: grid; gap: 0.5rem; }
+    details {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    }
+    details[open] { border-color: #A9B6C6; }
+    summary {
+      cursor: pointer; list-style: none; padding: 0.9rem 1.1rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      font-weight: 600;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+"; font-family: var(--mono); font-size: 1.15rem; color: var(--muted); flex: none;
+    }
+    details[open] > summary::after { content: "–"; }
+    summary small { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+    .inner { padding: 0 1.1rem 1.1rem; max-width: 50em; font-size: 0.95rem; }
+    .inner p { margin: 0 0 0.8rem; }
+    .inner ul { margin: 0 0 0.9rem; padding-left: 1.2rem; }
+    .inner .retired { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+    pre {
+      font-family: var(--mono); font-size: 0.85rem; line-height: 1.5;
+      background: #18212E; color: #E3E9F0; padding: 0.85rem 1rem; border-radius: 4px;
+      overflow-x: auto; margin: 0 0 0.9rem;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+
+    .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0.6rem; align-items: start; }
+    .tip-why { font-size: 0.85rem; color: var(--muted); }
+
+    dl.gloss { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: 0.55rem 1.2rem; margin: 0; }
+    dl.gloss dt { font-weight: 600; }
+    dl.gloss dd { margin: 0; }
+    @media (max-width: 600px) { dl.gloss { grid-template-columns: 1fr; gap: 0.1rem; } dl.gloss dd { margin-bottom: 0.6rem; } }
+
+    /* ---------- Contact ---------- */
+    .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 3rem; }
+    form { display: grid; gap: 0.9rem; }
+    label { font-size: 0.88rem; font-weight: 600; display: grid; gap: 0.3rem; }
+    input, textarea {
+      font: inherit; font-weight: 400; padding: 0.65rem 0.8rem; border-radius: 4px;
+      border: 1px solid #B9C3CF; background: var(--panel); color: var(--ink);
+    }
+    textarea { resize: vertical; min-height: 8rem; }
+    form button {
+      justify-self: start; font: inherit; font-weight: 600; cursor: pointer;
+      padding: 0.7rem 1.3rem; border: none; border-radius: 4px; background: var(--ink); color: #fff;
+    }
+    form button:hover { background: var(--steel); }
+    @media (max-width: 760px) { .contact { grid-template-columns: 1fr; gap: 1.5rem; } }
+
+    footer {
+      max-width: 1120px; margin: 3rem auto 0; padding: 1.5rem 1.5rem 2.5rem;
+      border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    footer form { display: block; }
+    .analytics-note { font-size: 0.8rem; }
   </style>
 </head>
 
 <body>
   <header class="topbar">
-    <div class="topbar-left">
-      <span class="logo">sandrinede</span>
-      <nav class="topnav">
-        <a href="#home" class="nav-link active">Accueil</a>
-        <a href="#about" class="nav-link">À propos</a>
-        <a href="#projets" class="nav-link">Projets</a>
-        <a href="#competences" class="nav-link">Compétences</a>
-        <a href="#certificats" class="nav-link">Certificats</a>
-        <a href="#outils" class="nav-link">Outils</a>
-        <a href="#glossaire" class="nav-link">Glossaire</a>
-        <a href="#contact" class="nav-link">Contact</a>
+    <div class="topbar-inner">
+      <a class="logo" href="#home">sandrinede</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="topnav">Menu</button>
+      <nav class="topnav" id="topnav" aria-label="Navigation principale">
+        <a href="#about">À propos</a>
+        <a href="#projets">Projets</a>
+        <a href="#competences">Compétences</a>
+        <a href="#certificats">Certificats</a>
+        <a href="#astuces">Astuces</a>
+        <a href="#notes">Notes techniques</a>
+        <a href="#glossaire">Glossaire</a>
+        <a href="#contact">Contact</a>
       </nav>
-    </div>
-    <div class="topbar-right">
-      <a class="top-icon" href="https://github.com/sandrine-admin" target="_blank" rel="noopener" title="GitHub">G</a>
-      <a class="top-icon" href="https://www.linkedin.com/in/sandrine-defontaine-5226423a4" target="_blank" rel="noopener" title="LinkedIn">in</a>
+      <div class="social">
+        <a href="https://github.com/sandrine-admin" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/sandrine-defontaine-5226423a4" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.15C0 .52.53 0 1.18 0h13.64C15.47 0 16 .52 16 1.15v13.7c0 .63-.53 1.15-1.18 1.15H1.18C.53 16 0 15.48 0 14.85V1.15zm4.94 12.24V6.17H2.54v7.22h2.4zm-1.2-8.2c.84 0 1.36-.56 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.32 1.25h.02zm2.53 8.2h2.4V9.36c0-.22.02-.43.08-.59.18-.43.57-.88 1.23-.88.87 0 1.21.66 1.21 1.63v3.87h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.28 0-1.85.7-2.17 1.2v.03h-.01l.01-.03V6.17h-2.4c.03.68 0 7.22 0 7.22z"/></svg>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -203,872 +361,767 @@
     <!-- HERO -->
     <section class="hero" id="home">
       <div>
-        <div class="tagline">Administratrice systèmes & support IT junior</div>
-        <h2>Sandrine – infrastructure & support IT</h2>
+        <h1>Sandrine Defontaine</h1>
+        <p class="role">Administratrice systèmes & support IT junior, Charleroi</p>
         <p class="lead">
           Je me forme à l'administration de systèmes et au support IT :
-          Active Directory, scripts PowerShell, virtualisation et réseau.
-          Ce site présente quelques projets et labs techniques.
+          Active Directory, scripts PowerShell, virtualisation, réseau et cloud.
+          Ce site présente mes projets et labs techniques, avec ce qui a marché et ce qui a coincé.
         </p>
-        <div class="links">
-          <a class="btn btn-primary" href="#projets">Voir mes projets IT</a>
-          <a class="btn btn-ghost" href="#about">En savoir plus sur moi</a>
+        <div class="actions">
+          <a class="btn btn-main" href="#projets">Voir mes projets</a>
+          <a class="btn btn-line" href="#contact">Me contacter</a>
         </div>
       </div>
-      <div class="hero-side">
-        <div class="hero-pill">
-          Portfolio technique en construction,<br>centré sur l'administration systèmes et le support IT.
+
+      <figure class="rack" aria-label="Schéma de mon homelab Proxmox">
+        <figcaption class="rack-head">
+          <strong>Mon homelab</strong>
+          <span>Proxmox VE</span>
+        </figcaption>
+        <ol>
+          <li class="unit"><span class="led"></span><span><span class="name">Contrôleur de domaine 1</span><br><span class="what">Active Directory</span></span><span class="tech">Windows Server 2025</span></li>
+          <li class="unit"><span class="led"></span><span><span class="name">Contrôleur de domaine 2</span><br><span class="what">Active Directory, secondaire</span></span><span class="tech">Windows Server 2025</span></li>
+          <li class="unit"><span class="led"></span><span><span class="name">Wazuh</span><br><span class="what">SIEM, détection d'intrusion</span></span><span class="tech">VM Ubuntu</span></li>
+          <li class="unit"><span class="led"></span><span><span class="name">Portail JML</span><br><span class="what">Serveur web du TFE</span></span><span class="tech">LXC + Docker</span></li>
+          <li class="unit"><span class="led"></span><span><span class="name">OpenBao</span><br><span class="what">Coffre-fort à secrets</span></span><span class="tech">LXC</span></li>
+          <li class="unit"><span class="led"></span><span><span class="name">Poste de pilotage IaC</span><br><span class="what">Crée et configure les conteneurs</span></span><span class="tech">Terraform, Ansible</span></li>
+          <li class="unit backup"><span class="led"></span><span><span class="name">Sauvegardes</span><br><span class="what">Copies des VM et conteneurs</span></span><span class="tech">NAS Synology</span></li>
+        </ol>
+        <div class="rack-foot">
+          <span>Exposé sans port ouvert, via Cloudflare Tunnel</span>
+          <a href="https://infra.sandrinede.com" target="_blank" rel="noopener">État en direct</a>
         </div>
-      </div>
+      </figure>
     </section>
 
     <!-- À PROPOS -->
-    <section id="about">
-      <h3>À propos</h3>
-      <p class="section-desc">Quelques mots sur mon parcours et ce que je cherche à faire en IT.</p>
-      <p>Je m'appelle Sandrine et je m'intéresse particulièrement à l'infrastructure IT, à l'administration de systèmes et au support utilisateur / helpdesk. Je développe mes compétences de manière autodidacte, en expérimentant autour des systèmes, du réseau et de la cybersécurité.</p>
-      <p>Ce site rassemble quelques projets personnels (homelab Proxmox géré en Infrastructure as Code, automatisation JML dans Active Directory, lab virtuel, etc.) qui illustrent ma curiosité pour la technique et ma façon de documenter les problèmes rencontrés ainsi que les solutions mises en place.</p>
-      <p>Je documente également certains projets dans des dépôts publics sur GitHub, afin de garder une trace de mes tests et de mes progrès, et de pouvoir les partager avec d'autres personnes intéressées par l'infrastructure IT.</p>
+    <section class="block" id="about">
+      <div class="block-head">
+        <h2>À propos</h2>
+        <p class="desc">Mon parcours et ce que je cherche à faire en IT.</p>
+      </div>
+      <div class="prose">
+        <p>Je m'appelle Sandrine et je m'intéresse particulièrement à l'infrastructure IT, à l'administration de systèmes et au support utilisateur / helpdesk. Je développe mes compétences en formation et de manière autodidacte, en expérimentant autour des systèmes, du réseau et de la cybersécurité.</p>
+        <p>Ce site rassemble des projets personnels (homelab Proxmox géré en Infrastructure as Code, automatisation JML dans Active Directory, lab virtuel, etc.) qui illustrent ma curiosité pour la technique et ma façon de documenter les problèmes rencontrés ainsi que les solutions mises en place.</p>
+        <p>Je documente également certains projets dans des dépôts publics sur <a href="https://github.com/sandrine-admin" target="_blank" rel="noopener">GitHub</a>, afin de garder une trace de mes tests et de mes progrès, et de pouvoir les partager avec d'autres personnes intéressées par l'infrastructure IT.</p>
+      </div>
     </section>
 
     <!-- PROJETS -->
-    <section id="projets">
-      <h3>Mes projets</h3>
-      <p class="section-desc">Quelques projets et laboratoires autour de l'infrastructure IT, du réseau, de la virtualisation et de la cybersécurité.</p>
-      <ul class="projects-list">
+    <section class="block" id="projets">
+      <div class="block-head">
+        <h2>Mes projets</h2>
+        <p class="desc">Projets et laboratoires autour de l'infrastructure IT, du réseau, de la virtualisation et de la cybersécurité.</p>
+      </div>
+      <ul class="ledger">
         <li>
-          <h4>Site personnel &amp; portfolio</h4>
-          <p class="project-meta">Projet web · GitHub Pages</p>
-          <p>Création de ce site statique pour centraliser mon parcours, mes certificats et mes outils, tout en pratiquant le HTML, le CSS et Git.</p>
+          <span class="status on">Actif</span>
+          <div class="body">
+            <h3>Projet TFE : automatisation JML dans l'AD</h3>
+            <p>Système complet d'automatisation JML (Joiner, Mover, Leaver) dans Active Directory et Entra ID : scripts PowerShell, portail web RH, interface graphique WPF et intégration SIEM Wazuh.</p>
+            <div class="links">
+              <a href="projets/jml_console.html">Voir le projet</a>
+              <a href="https://github.com/sandrine-admin/PowerShell-JML-Tool" target="_blank" rel="noopener">Code sur GitHub</a>
+            </div>
+          </div>
+          <div class="stack">PowerShell, Active Directory, Entra ID</div>
         </li>
         <li>
-          <h4>Laboratoire virtuel IT</h4>
-          <p class="project-meta">Virtualisation · Proxmox / VMware / VirtualBox</p>
-          <p>Mise en place d'un lab avec plusieurs machines virtuelles pour pratiquer l'administration système, le réseau et des scénarios de support.</p>
+          <span class="status on">Actif</span>
+          <div class="body">
+            <h3>Infrastructure homelab, Proxmox en direct</h3>
+            <p>Homelab sur Proxmox VE, recentré en novembre 2026 sur mes projets : deux contrôleurs de domaine Windows Server 2025 (Active Directory), un SIEM Wazuh, et des conteneurs créés et configurés automatiquement (Terraform + Ansible) pour le serveur web du portail JML et le coffre-fort à secrets. Sauvegardes vers un NAS Synology. Page de monitoring en temps réel exposée via Cloudflare Tunnel.</p>
+            <div class="links">
+              <a class="live" href="https://infra.sandrinede.com" target="_blank" rel="noopener">Voir l'infra en direct</a>
+            </div>
+          </div>
+          <div class="stack">Proxmox, LXC, Docker, Cloudflare Tunnel</div>
         </li>
         <li>
-          <h4>Déploiement de Zulip</h4>
-          <p class="project-meta">Messagerie d'équipe · VM &amp; Docker</p>
-          <p>Projet de découverte : installation de Zulip (messagerie d'équipe open source) sur une machine virtuelle, puis en conteneur Docker, pour comparer les deux méthodes de déploiement. Plateforme installée et fonctionnelle, sans utilisation réelle au quotidien.</p>
+          <span class="status on">Actif</span>
+          <div class="body">
+            <h3>Infrastructure as Code du homelab</h3>
+            <p>Mon homelab est décrit dans du code versionné sur GitHub : Terraform crée les conteneurs Proxmox sur un réseau privé dédié, Ansible les configure (Docker, serveur web du portail, coffre-fort OpenBao). Aucun secret n'est écrit dans le code : ils sont rangés dans OpenBao, et chaque service ne peut lire que les siens. Le même outillage prépare le déploiement de mon TFE de 3e année sur AWS.</p>
+          </div>
+          <div class="stack">Terraform, Ansible, OpenBao, Git</div>
         </li>
         <li>
-          <h4>Pi-hole sur Raspberry Pi</h4>
-          <p class="project-meta">DNS &amp; filtrage · Réseau domestique</p>
-          <p>Installation de Pi-hole pour filtrer les requêtes DNS du réseau, avec gestion des listes de blocage et vérification du trafic.</p>
-          <p style="margin:0.3rem 0 0;font-size:0.8rem;color:#6b7280;"><em>Projet terminé : service retiré du homelab en novembre 2026.</em></p>
+          <span class="status on">Actif</span>
+          <div class="body">
+            <h3>Site personnel &amp; portfolio</h3>
+            <p>Ce site statique centralise mon parcours, mes certificats et mes outils, et me permet de pratiquer le HTML, le CSS et Git.</p>
+          </div>
+          <div class="stack">HTML, CSS, GitHub Pages</div>
         </li>
         <li>
-          <h4>Home Assistant</h4>
-          <p class="project-meta">Domotique · Automatisation</p>
-          <p>Déploiement de Home Assistant pour centraliser et automatiser certains équipements à la maison, avec configuration de plusieurs intégrations.</p>
-          <p style="margin:0.3rem 0 0;font-size:0.8rem;color:#6b7280;"><em>Projet terminé : service retiré du homelab en novembre 2026.</em></p>
+          <span class="status done">Terminé</span>
+          <div class="body">
+            <h3>Laboratoire virtuel IT</h3>
+            <p>Lab avec plusieurs machines virtuelles pour pratiquer l'administration système, le réseau et des scénarios de support.</p>
+          </div>
+          <div class="stack">Proxmox, VMware, VirtualBox</div>
         </li>
         <li>
-          <h4>Nextcloud en conteneur Docker</h4>
-          <p class="project-meta">Stockage · Auto‑hébergement</p>
-          <p>Mise en place de Nextcloud en conteneur Docker pour disposer d'un espace de partage de fichiers auto‑hébergé.</p>
-          <p style="margin:0.3rem 0 0;font-size:0.8rem;color:#6b7280;"><em>Projet terminé : service retiré du homelab en novembre 2026.</em></p>
+          <span class="status done">Terminé</span>
+          <div class="body">
+            <h3>Déploiement de Zulip</h3>
+            <p>Projet de découverte : installation de Zulip (messagerie d'équipe open source) sur une machine virtuelle, puis en conteneur Docker, pour comparer les deux méthodes de déploiement. Plateforme installée et fonctionnelle, sans utilisation réelle au quotidien.</p>
+          </div>
+          <div class="stack">Messagerie d'équipe, VM et Docker</div>
         </li>
         <li>
-          <h4>Infrastructure Homelab – Proxmox Live</h4>
-          <p class="project-meta">Virtualisation · Proxmox / LXC / Docker · Temps réel</p>
-          <p>Homelab sur Proxmox VE, recentré en novembre 2026 sur mes projets : deux contrôleurs de domaine Windows Server 2025 (Active Directory), un SIEM Wazuh, et des conteneurs créés et configurés automatiquement (Terraform + Ansible) pour le serveur web du portail JML et le coffre-fort à secrets. Sauvegardes vers un NAS Synology. Page de monitoring en temps réel exposée via Cloudflare Tunnel.</p>
-          <p style="margin-top: 0.5rem;">
-            <a href="https://infra.sandrinede.com" target="_blank" rel="noopener"
-               style="display:inline-block;padding:0.35rem 0.9rem;border-radius:999px;background:rgba(75,90,213,0.1);color:#1d4ed8;font-size:0.82rem;font-weight:600;text-decoration:none;border:1px solid rgba(75,90,213,0.25);">
-              🔴 Voir l'infra en direct →
-            </a>
-          </p>
+          <span class="status done">Retiré</span>
+          <div class="body">
+            <h3>Pi-hole sur Raspberry Pi</h3>
+            <p>Installation de Pi-hole pour filtrer les requêtes DNS du réseau, avec gestion des listes de blocage et vérification du trafic. Service retiré du homelab en novembre 2026.</p>
+          </div>
+          <div class="stack">DNS et filtrage, réseau domestique</div>
         </li>
         <li>
-          <h4>Infrastructure as Code du homelab</h4>
-          <p class="project-meta">Terraform · Ansible · OpenBao · Git</p>
-          <p>Mon homelab est décrit dans du code versionné sur GitHub : Terraform crée les conteneurs Proxmox sur un réseau privé dédié, Ansible les configure (Docker, serveur web du portail, coffre-fort OpenBao). Aucun secret n'est écrit dans le code : ils sont rangés dans OpenBao, et chaque service ne peut lire que les siens. Le même outillage prépare le déploiement de mon TFE de 3e année sur AWS.</p>
+          <span class="status done">Retiré</span>
+          <div class="body">
+            <h3>Home Assistant</h3>
+            <p>Déploiement de Home Assistant pour centraliser et automatiser certains équipements à la maison, avec configuration de plusieurs intégrations. Service retiré du homelab en novembre 2026.</p>
+          </div>
+          <div class="stack">Domotique, automatisation</div>
         </li>
         <li>
-          <h4>Projet TFE – Automatisation JML dans l'AD</h4>
-          <p class="project-meta">PowerShell · Active Directory · Entra ID</p>
-          <p>Développement d'un système complet d'automatisation JML (Joiner, Mover, Leaver) dans Active Directory et Entra ID : scripts PowerShell, portail web RH, interface graphique WPF et intégration SIEM Wazuh.</p>
-          <p style="margin-top: 0.5rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
-  <a href="projets/jml_console.html"
-     style="display:inline-block;padding:0.35rem 0.9rem;border-radius:999px;background:rgba(75,90,213,0.1);color:#1d4ed8;font-size:0.82rem;font-weight:600;text-decoration:none;border:1px solid rgba(75,90,213,0.25);">
-    🖥️ Voir le projet →
-  </a>
-  <a href="https://github.com/sandrine-admin/PowerShell-JML-Tool" target="_blank" rel="noopener"
-     style="display:inline-block;padding:0.35rem 0.9rem;border-radius:999px;background:rgba(15,23,42,0.05);color:#374151;font-size:0.82rem;font-weight:600;text-decoration:none;border:1px solid rgba(148,163,184,0.4);">
-    ⬡ GitHub
-  </a>
-</p>
+          <span class="status done">Retiré</span>
+          <div class="body">
+            <h3>Nextcloud en conteneur Docker</h3>
+            <p>Nextcloud en conteneur Docker pour disposer d'un espace de partage de fichiers auto‑hébergé. Service retiré du homelab en novembre 2026.</p>
+          </div>
+          <div class="stack">Stockage, auto‑hébergement</div>
         </li>
       </ul>
     </section>
 
     <!-- COMPÉTENCES -->
-    <section id="competences">
-      <h3>Compétences</h3>
-      <p class="section-desc">Un aperçu des domaines techniques que j'explore actuellement.</p>
-      <div class="skills-grid">
+    <section class="block" id="competences">
+      <div class="block-head">
+        <h2>Compétences</h2>
+        <p class="desc">Les domaines techniques que j'explore, avec une estimation honnête de mon niveau.</p>
+      </div>
+      <div class="skills">
         <div>
-          <div class="skills-group-title">Systèmes &amp; script</div>
-          <div class="skill-item">
-            <div class="skill-label">Linux</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:45%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">Windows</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:45%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">PowerShell</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:35%;"></div></div>
-          </div>
+          <h3>Systèmes &amp; scripts</h3>
+          <div class="skill"><span>Linux</span><div class="meter"><i style="width:45%"></i></div></div>
+          <div class="skill"><span>Windows</span><div class="meter"><i style="width:45%"></i></div></div>
+          <div class="skill"><span>PowerShell</span><div class="meter"><i style="width:35%"></i></div></div>
         </div>
         <div>
-          <div class="skills-group-title">Virtualisation</div>
-          <div class="skill-item">
-            <div class="skill-label">Proxmox</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:30%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">VMware</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:35%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">VirtualBox</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:40%;"></div></div>
-          </div>
+          <h3>Virtualisation</h3>
+          <div class="skill"><span>Proxmox</span><div class="meter"><i style="width:30%"></i></div></div>
+          <div class="skill"><span>VMware</span><div class="meter"><i style="width:35%"></i></div></div>
+          <div class="skill"><span>VirtualBox</span><div class="meter"><i style="width:40%"></i></div></div>
         </div>
         <div>
-          <div class="skills-group-title">Outils &amp; collaboration</div>
-          <div class="skill-item">
-            <div class="skill-label">Git &amp; GitHub</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:40%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">SharePoint</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:40%;"></div></div>
-          </div>
+          <h3>Outils &amp; collaboration</h3>
+          <div class="skill"><span>Git &amp; GitHub</span><div class="meter"><i style="width:40%"></i></div></div>
+          <div class="skill"><span>SharePoint</span><div class="meter"><i style="width:40%"></i></div></div>
         </div>
         <div>
-          <div class="skills-group-title">Réseau &amp; infrastructure</div>
-          <div class="skill-item">
-            <div class="skill-label">DNS / Pi-hole</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:40%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">Docker &amp; Portainer</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:35%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">Home Assistant / domotique</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:30%;"></div></div>
-          </div>
+          <h3>Réseau &amp; infrastructure</h3>
+          <div class="skill"><span>DNS / Pi-hole</span><div class="meter"><i style="width:40%"></i></div></div>
+          <div class="skill"><span>Docker &amp; Portainer</span><div class="meter"><i style="width:35%"></i></div></div>
+          <div class="skill"><span>Home Assistant / domotique</span><div class="meter"><i style="width:30%"></i></div></div>
         </div>
         <div>
-          <div class="skills-group-title">Automatisation &amp; DevOps</div>
-          <div class="skill-item">
-            <div class="skill-label">Terraform (Infrastructure as Code)</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:25%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">Ansible</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:25%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">Gestion des secrets (OpenBao)</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:25%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">Tests automatiques &amp; CI (Pester, pytest, GitHub Actions)</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:20%;"></div></div>
-          </div>
+          <h3>Automatisation &amp; DevOps</h3>
+          <div class="skill"><span>Terraform (Infrastructure as Code)</span><div class="meter"><i style="width:25%"></i></div></div>
+          <div class="skill"><span>Ansible</span><div class="meter"><i style="width:25%"></i></div></div>
+          <div class="skill"><span>Gestion des secrets (OpenBao)</span><div class="meter"><i style="width:25%"></i></div></div>
+          <div class="skill"><span>Tests automatiques &amp; CI (Pester, pytest, GitHub Actions)</span><div class="meter"><i style="width:20%"></i></div></div>
         </div>
         <div>
-          <div class="skills-group-title">Support &amp; outils métiers</div>
-          <div class="skill-item">
-            <div class="skill-label">Jira (gestion de tickets)</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:45%;"></div></div>
-          </div>
-          <div class="skill-item">
-            <div class="skill-label">Outils ERP / CRM (SAP, Salesforce…)</div>
-            <div class="skill-bar"><div class="skill-bar-fill" style="width:35%;"></div></div>
-          </div>
+          <h3>Support &amp; outils métiers</h3>
+          <div class="skill"><span>Jira (gestion de tickets)</span><div class="meter"><i style="width:45%"></i></div></div>
+          <div class="skill"><span>Outils ERP / CRM (SAP, Salesforce…)</span><div class="meter"><i style="width:35%"></i></div></div>
+        </div>
+      </div>
+
+      <div class="tools" style="margin-top:2.5rem;">
+        <div id="outils">
+          <h3>Outils &amp; environnement</h3>
+          <ul class="tags">
+            <li>Visual Studio Code</li><li>Git &amp; GitHub</li><li>VirtualBox</li><li>PowerShell</li>
+            <li>Cisco Packet Tracer</li><li>Amazon Web Services (AWS)</li><li>Terraform</li>
+            <li>Ansible</li><li>OpenBao</li><li>GitHub Actions</li>
+          </ul>
+        </div>
+        <div id="outils-metier">
+          <h3>Outils métiers utilisés</h3>
+          <ul class="tags">
+            <li>SAP</li><li>Salesforce</li><li>Microsoft Dynamics 365 Business Central</li>
+            <li>DevCentral</li><li>Drake</li><li>Guacamole</li><li>Jira</li>
+            <li>Word</li><li>Excel</li><li>PowerPoint</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- OUTILS -->
-    <section id="outils">
-      <h3>Outils &amp; environnement</h3>
-      <p class="section-desc">Les outils que j'utilise au quotidien pour apprendre, pratiquer et documenter.</p>
-      <div class="badges">
-        <span class="badge">Visual Studio Code</span>
-        <span class="badge">Git &amp; GitHub</span>
-        <span class="badge">VirtualBox</span>
-        <span class="badge">PowerShell</span>
-        <span class="badge">Cisco Packet Tracer</span>
-        <span class="badge">Amazon Web Services (AWS)</span>
-        <span class="badge">Terraform</span>
-        <span class="badge">Ansible</span>
-        <span class="badge">OpenBao</span>
-        <span class="badge">GitHub Actions</span>
-        <span class="badge accent">Apprentissage autonome</span>
+    <!-- CERTIFICATS -->
+    <section class="block" id="certificats">
+      <div class="block-head">
+        <h2>Certificats</h2>
+        <p class="desc">Badges et certificats obtenus. Cliquer sur un badge ouvre sa page de vérification.</p>
+      </div>
+      <div class="certs">
+        <div class="cert new">
+          <div class="emblem lf" aria-hidden="true">SKF<br>100</div>
+          <span class="title">Understanding the OWASP® Top 10 Security Threats</span>
+          <span class="meta">Linux Foundation, novembre 2026</span>
+          <span class="status wait">Badge en attente</span>
+        </div>
+        <div class="cert new">
+          <div class="emblem lf" aria-hidden="true">CRA</div>
+          <span class="title">Cyber Resilience Act (CRA)</span>
+          <span class="meta">Linux Foundation, novembre 2026</span>
+          <span class="status on">Réussi</span>
+        </div>
+        <a class="cert" href="https://www.credly.com/badges/2863cef1-5957-4128-82c8-1173ad3ebb51/public_url" target="_blank" rel="noopener">
+          <img src="https://images.credly.com/images/082c8d0c-5232-4597-b6c4-6bebcc4f3046/twitter_thumb_201604_blob" alt="">
+          <span class="title">AI Skills Fest 2026</span>
+          <span class="meta">Microsoft</span>
+        </a>
+        <a class="cert" href="https://www.credly.com/badges/981e005f-df10-4b85-b905-4b0807519023/public_url" target="_blank" rel="noopener">
+          <img src="https://images.credly.com/images/7bf55491-f0df-488f-84bf-4d51ada45316/linkedin_thumb_blob" alt="">
+          <span class="title">Cisco Networking Academy Learn-A-Thon 2026</span>
+        </a>
+        <a class="cert" href="https://drive.google.com/file/d/1lGxFVAbg-L-gK_m-5Amgrlxh4kvwKW6F/view" target="_blank" rel="noopener">
+          <div class="emblem phish" aria-hidden="true">🎣</div>
+          <span class="title">Phished Bronze Certificate 2026</span>
+        </a>
+        <a class="cert" href="https://www.credly.com/badges/63cd4071-2ab3-4fc9-b00a-6fed8bc27028/public_url" target="_blank" rel="noopener">
+          <img src="images/technicienreseau.png" alt="">
+          <span class="title">Parcours professionnel de technicien réseau</span>
+        </a>
+        <a class="cert" href="https://www.credly.com/badges/ffb44076-f681-478f-bca1-09cb9717daa3/public_url" target="_blank" rel="noopener">
+          <img src="images/introduction-to-cybersecurity.png" alt="">
+          <span class="title">Introduction to Cybersecurity</span>
+        </a>
+        <a class="cert" href="https://www.credly.com/badges/8148af19-2ac1-412f-a8c7-4fe010a3d58f/public_url" target="_blank" rel="noopener">
+          <img src="images/linux-unhatched.png" alt="">
+          <span class="title">Linux Unhatched</span>
+        </a>
+        <a class="cert" href="https://www.credly.com/badges/b97ed247-1245-4ee6-887f-964a900d298a/public_url" target="_blank" rel="noopener">
+          <img src="images/notions.png" alt="">
+          <span class="title">Notions de base des systèmes d'exploitation</span>
+        </a>
+        <a class="cert" href="https://www.credly.com/badges/9c57849c-e538-47db-9406-821746f2b6cf/public_url" target="_blank" rel="noopener">
+          <img src="images/computer-hardware-basics.png" alt="">
+          <span class="title">Notions de base en matériel informatique</span>
+        </a>
+        <a class="cert" href="https://www.credly.com/badges/657883ea-b29f-4b3c-b2c1-ed3ed09f7c7a/public_url" target="_blank" rel="noopener">
+          <img src="images/introduction-to-modern-ai.png" alt="">
+          <span class="title">Introduction to Modern AI</span>
+        </a>
       </div>
     </section>
 
-    <!-- OUTILS MÉTIERS -->
-    <section id="outils-metier">
-      <h3>Outils métiers utilisés</h3>
-      <p class="section-desc">Quelques outils applicatifs et portails que j'ai utilisés dans un contexte professionnel (stages et emploi), en complément de mes outils IT.</p>
-      <div class="badges">
-        <span class="badge">SAP</span>
-        <span class="badge">Salesforce</span>
-        <span class="badge">Microsoft Dynamics 365 Business Central</span>
-        <span class="badge">DevCentral</span>
-        <span class="badge">Drake</span>
-        <span class="badge">Guacamole</span>
-        <span class="badge">Jira</span>
+    <!-- ASTUCES -->
+    <section class="block" id="astuces">
+      <div class="block-head">
+        <h2>Astuces</h2>
+        <p class="desc">Ce que j'ai appris en me trompant, ou en évitant de justesse de me tromper. Une astuce par problème rencontré.</p>
       </div>
-      <p class="section-desc">J'utilise également la suite bureautique au quotidien :</p>
-      <div class="badges">
-        <span class="badge">Word</span>
-        <span class="badge">Excel</span>
-        <span class="badge">PowerPoint</span>
+      <div class="tips">
+        <details>
+          <summary><span>Vérifier ce qu'on commite avant de pousser<small>Git</small></span></summary>
+          <div class="inner">
+            <p>Un jour, Git voyait 10 000 fichiers à commiter, dont mes clés AWS : mon dossier personnel entier était devenu un dépôt. Avant chaque commit, je regarde maintenant où est la racine du dépôt et ce qui va partir.</p>
+<pre><code>git rev-parse --show-toplevel
+git status --short</code></pre>
+            <p class="tip-why">Les fichiers comme <code>.aws/credentials</code> ou les clés SSH vont dans <code>.gitignore</code>, jamais sur GitHub.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>Une EC2 arrêtée n'est pas gratuite<small>AWS</small></span></summary>
+          <div class="inner">
+            <p>Arrêter une instance stoppe la facturation du calcul, mais les volumes EBS, les snapshots et les adresses Elastic IP restent facturés. Et terminer une instance ne supprime pas forcément tous ses volumes.</p>
+            <p class="tip-why">À la fin d'un labo, je supprime ce qui ne sert plus et je vérifie toutes les régions utilisées.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>Connect-MgGraph qui refuse de se connecter<small>PowerShell, Entra ID</small></span></summary>
+          <div class="inner">
+            <p>Quand la fenêtre de connexion Windows (WAM) bloque l'authentification, on la désactive et on passe par un code à saisir dans le navigateur.</p>
+<pre><code>Set-MgGraphOption -DisableLoginByWAM $true
+Connect-MgGraph -UseDeviceAuthentication</code></pre>
+          </div>
+        </details>
+        <details>
+          <summary><span>Tester une commande avant de la lancer pour de vrai<small>PowerShell</small></span></summary>
+          <div class="inner">
+            <p>Beaucoup de cmdlets qui modifient ou suppriment quelque chose acceptent <code>-WhatIf</code> : PowerShell affiche ce qu'il ferait, sans rien faire.</p>
+<pre><code>Get-ADUser -Filter 'Enabled -eq $false' |
+  Remove-ADUser -WhatIf</code></pre>
+            <p class="tip-why">Indispensable avant un script JML qui touche à beaucoup de comptes.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>Ne jamais coller la saisie d'un utilisateur dans du SQL<small>Sécurité, OWASP</small></span></summary>
+          <div class="inner">
+            <p>Une requête construite en concaténant la saisie permet une injection SQL. Avec une requête paramétrée, la saisie reste une simple valeur.</p>
+<pre><code>var cmd = new SqlCommand("SELECT * FROM Produits WHERE Nom = @nom", conn);
+cmd.Parameters.AddWithValue("@nom", saisieUtilisateur);</code></pre>
+          </div>
+        </details>
+        <details>
+          <summary><span>MD5 n'est pas fait pour les mots de passe<small>Sécurité, OWASP</small></span></summary>
+          <div class="inner">
+            <p>MD5 est trop rapide : un attaquant qui vole les hachages peut tester des milliards de mots de passe par seconde. Pour stocker des mots de passe, on utilise un algorithme volontairement lent : bcrypt, scrypt, Argon2 ou PBKDF2.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>Rendre un stockage privé dès sa création<small>Cloud</small></span></summary>
+          <div class="inner">
+            <p>On durcit les réglages par défaut avant d'y mettre des données, pas après. Sur AWS, j'active <em>S3 Block Public Access</em> ; sur Azure, je désactive l'accès anonyme aux blobs.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>Exposer un service sans ouvrir de port<small>Réseau, Cloudflare</small></span></summary>
+          <div class="inner">
+            <p>Avec Cloudflare Tunnel, le daemon <code>cloudflared</code> ouvre une connexion sortante vers Cloudflare. Aucun port n'est ouvert sur la box, et le HTTPS est automatique sur chaque sous-domaine.</p>
+          </div>
+        </details>
       </div>
     </section>
 
-   <!-- CERTIFICATS -->
-<section id="certificats">
-  <h3>Certificats</h3>
-  <p class="section-desc">Quelques certificats obtenus.</p>
-  <div class="cert-badges">
-    <a class="cert-badge-item" href="https://www.credly.com/badges/9c57849c-e538-47db-9406-821746f2b6cf/public_url" target="_blank" rel="noopener">
-      <img src="images/computer-hardware-basics.png" alt="Notions de base en matériel informatique">
-      <span>Notions de base en matériel informatique</span>
-    </a>
-    <a class="cert-badge-item" href="https://www.credly.com/badges/ffb44076-f681-478f-bca1-09cb9717daa3/public_url" target="_blank" rel="noopener">
-      <img src="images/introduction-to-cybersecurity.png" alt="Introduction to Cybersecurity">
-      <span>Introduction to Cybersecurity</span>
-    </a>
-    <a class="cert-badge-item" href="https://www.credly.com/badges/8148af19-2ac1-412f-a8c7-4fe010a3d58f/public_url" target="_blank" rel="noopener">
-      <img src="images/linux-unhatched.png" alt="Linux Unhatched">
-      <span>Linux Unhatched</span>
-    </a>
-    <a class="cert-badge-item" href="https://www.credly.com/badges/657883ea-b29f-4b3c-b2c1-ed3ed09f7c7a/public_url" target="_blank" rel="noopener">
-      <img src="images/introduction-to-modern-ai.png" alt="Introduction to Modern AI">
-      <span>Introduction to Modern AI</span>
-    </a>
-    <a class="cert-badge-item" href="https://www.credly.com/badges/63cd4071-2ab3-4fc9-b00a-6fed8bc27028/public_url" target="_blank" rel="noopener">
-      <img src="images/technicienreseau.png" alt="Parcours professionnel de technicien réseau">
-      <span>Parcours professionnel de technicien réseau</span>
-    </a>
-    <a class="cert-badge-item" href="https://www.credly.com/badges/b97ed247-1245-4ee6-887f-964a900d298a/public_url" target="_blank" rel="noopener">
-      <img src="images/notions.png" alt="Notions de base des systèmes d'exploitation">
-      <span>Notions de base des systèmes d'exploitation</span>
-    </a>
-    <a class="cert-badge-item" href="https://www.credly.com/badges/981e005f-df10-4b85-b905-4b0807519023/public_url" target="_blank" rel="noopener">
-      <img src="https://images.credly.com/images/7bf55491-f0df-488f-84bf-4d51ada45316/linkedin_thumb_blob" alt="Cisco Networking Academy Learn-A-Thon 2026">
-      <span>Cisco Learn-A-Thon 2026</span>
-    </a>
-    <a class="cert-badge-item" href="https://www.credly.com/badges/2863cef1-5957-4128-82c8-1173ad3ebb51/public_url" target="_blank" rel="noopener">
-      <img src="https://images.credly.com/images/082c8d0c-5232-4597-b6c4-6bebcc4f3046/twitter_thumb_201604_blob" alt="AI Skills Fest 2026">
-      <span>AI Skills Fest 2026 - Microsoft</span>
-    </a>
-    <a class="cert-badge-item" href="https://drive.google.com/file/d/1lGxFVAbg-L-gK_m-5Amgrlxh4kvwKW6F/view" target="_blank" rel="noopener">
-      <div style="height:80px; display:flex; align-items:center; justify-content:center; font-size:2.5rem;">🎣</div>
-      <span>Phished Bronze Certificate 2026</span>
-    </a>
-  </div>
-</section>
-    <!-- ET LA SUITE -->
-    <section>
-      <h3>Et la suite&nbsp;?</h3>
-      <p class="section-desc">Notes techniques sur mes projets et déploiements.</p>
-      <div class="accordion-wrap">
+    <!-- NOTES TECHNIQUES -->
+    <section class="block" id="notes">
+      <div class="block-head">
+        <h2>Notes techniques</h2>
+        <p class="desc">Comment j'ai déployé mes services : contexte, configuration, problèmes rencontrés et résultat.</p>
+      </div>
+      <div class="stack-list">
 
-        <!-- Guacamole -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🖥️ Déploiement d'Apache Guacamole — RDP via navigateur
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <p style="font-size:0.85rem;color:#6b7280;"><em>Statut : service retiré en novembre 2026 ; note conservée pour la démarche.</em></p>
-              <p><strong>Contexte :</strong> J'avais besoin d'accéder à mes machines Windows Server 2025 via RDP depuis n'importe où, sans exposer le port 3389 sur Internet. Apache Guacamole permet d'accéder au bureau à distance via un simple navigateur web.</p>
-              <p><strong>Infrastructure :</strong></p>
-              <ul>
-                <li>Déploiement via <strong>Docker Compose</strong> sur un conteneur LXC Proxmox</li>
-                <li>Stack composée de deux conteneurs : <code>guacamole</code> et <code>guacd</code></li>
-                <li>Backend de stockage : fichier de configuration XML (mode sans base de données)</li>
-                <li>Exposition publique via <strong>Cloudflare Tunnel</strong> sous <code>rdp.sandrinede.com/guacamole</code></li>
-              </ul>
-              <p><strong>Ce que j'ai configuré :</strong></p>
-              <ul>
-                <li>Connexion RDP vers les contrôleurs de domaine avec authentification domaine</li>
-                <li>Lancement automatique de l'interface WPF GUI JML au démarrage de la session RDP</li>
-                <li>Configuration du tunnel Cloudflare pour router le trafic HTTPS vers Guacamole</li>
-              </ul>
-              <p><strong>Problèmes rencontrés :</strong></p>
-              <ul>
-                <li>Le chemin <code>/guacamole</code> nécessitait une configuration spécifique côté Cloudflare Tunnel</li>
-                <li>Intérêt d'évoluer vers un backend <strong>MySQL</strong> pour gérer les utilisateurs plus facilement (prévu)</li>
-              </ul>
-              <p><strong>Résultat :</strong> Accès RDP sécurisé depuis n'importe quel navigateur, sans VPN, sans exposition de port RDP.</p>
-              <p style="margin-top:0.8rem;"><strong>Outils utilisés :</strong>&nbsp;
-                <span class="badge">Apache Guacamole</span>
-                <span class="badge">Docker Compose</span>
-                <span class="badge">Proxmox LXC</span>
-                <span class="badge">Cloudflare Tunnel</span>
-                <span class="badge">Windows Server 2025</span>
-              </p>
-            </div>
+        <details>
+          <summary><span>Automatisation JML : Active Directory &amp; Entra ID</span></summary>
+          <div class="inner">
+            <p><strong>Contexte :</strong> Mon TFE porte sur l'automatisation du cycle de vie des comptes utilisateurs (Joiners-Movers-Leavers) dans un environnement hybride Active Directory et Entra ID (Azure AD).</p>
+            <p><strong>Ce que j'ai développé :</strong></p>
+            <ul>
+              <li>Scripts PowerShell pour créer, modifier et désactiver des comptes AD</li>
+              <li>Synchronisation avec <strong>Entra ID</strong> via Microsoft Entra Connect</li>
+              <li>Portail web RH exposé sous <code>portail-rh.sandrinede.com</code></li>
+              <li>Interface graphique <strong>WPF</strong> pour les actions sans ligne de commande</li>
+              <li>Intégration <strong>Microsoft Graph API</strong> pour les actions cloud</li>
+              <li>Monitoring des événements via <strong>Wazuh SIEM</strong></li>
+            </ul>
+            <p><strong>Infrastructure AD :</strong></p>
+            <ul>
+              <li>Domaine Active Directory de lab avec deux contrôleurs de domaine (principal et secondaire)</li>
+              <li>Synchronisation hybride vers Entra ID</li>
+            </ul>
+            <p><strong>Résultat :</strong> Système JML complet opérationnel, de la création du compte AD jusqu'à la synchronisation cloud, avec portail web et interface graphique.</p>
+            <ul class="tags"><li>PowerShell</li><li>Active Directory</li><li>Entra ID</li><li>Microsoft Graph API</li><li>WPF</li><li>Windows Server 2025</li></ul>
           </div>
-        </div>
+        </details>
 
-        <!-- Wazuh -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🛡️ Déploiement de Wazuh SIEM
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <p><strong>Contexte :</strong> Dans le cadre de mon TFE, j'ai déployé Wazuh pour monitorer l'infrastructure et détecter les événements de sécurité sur mes contrôleurs de domaine.</p>
-              <p><strong>Infrastructure :</strong></p>
-              <ul>
-                <li>Installation de Wazuh sur une VM Ubuntu dédiée dans Proxmox</li>
-                <li>Agents Wazuh installés sur les deux contrôleurs de domaine (Windows Server 2025)</li>
-                <li>Dashboard exposé via <strong>Cloudflare Tunnel</strong> sous <code>wazuh.sandrinede.com</code></li>
-                <li>Index configuré : <code>wazuh-states-vulnerabilities-*</code></li>
-              </ul>
-              <p><strong>Ce que j'ai configuré :</strong></p>
-              <ul>
-                <li>Création d'un service systemd <code>wazuh-start.service</code> pour le bon ordre de démarrage</li>
-                <li>Configuration des dashboards de monitoring dans l'interface web</li>
-                <li>Connexion des agents Windows au manager Wazuh</li>
-              </ul>
-              <p><strong>Problèmes rencontrés :</strong></p>
-              <ul>
-                <li>L'index <code>wazuh-alerts-*</code> restait vide à cause d'une incompatibilité de version avec Filebeat</li>
-                <li>Ordre de démarrage des services incorrect au boot — résolu avec un service systemd personnalisé</li>
-              </ul>
-              <p><strong>Résultat :</strong> Dashboard SIEM fonctionnel avec visibilité sur les vulnérabilités et les événements système.</p>
-              <p style="margin-top:0.8rem;"><strong>Outils utilisés :</strong>&nbsp;
-                <span class="badge">Wazuh</span>
-                <span class="badge">Ubuntu</span>
-                <span class="badge">Proxmox</span>
-                <span class="badge">Cloudflare Tunnel</span>
-                <span class="badge">Windows Server 2025</span>
-              </p>
-            </div>
+        <details>
+          <summary><span>Homelab Proxmox : architecture et services</span></summary>
+          <div class="inner">
+            <p><strong>Contexte :</strong> Mon homelab tourne sur un serveur Proxmox VE personnel. En novembre 2026, je l'ai recentré sur mes projets (TFE, Infrastructure as Code) et j'ai retiré les services que je n'utilisais plus.</p>
+            <p><strong>Services hébergés :</strong></p>
+            <ul>
+              <li><strong>Windows Server 2025</strong> : deux contrôleurs de domaine Active Directory, et des machines de test (serveur, poste client)</li>
+              <li><strong>Wazuh</strong> : SIEM et détection d'intrusion</li>
+              <li><strong>Poste de pilotage IaC</strong> : Terraform et Ansible</li>
+              <li><strong>Serveur web du portail JML</strong> : conteneurs Docker (portail, surveillance, base de données)</li>
+              <li><strong>OpenBao</strong> : coffre-fort à secrets</li>
+              <li><strong>Page infra</strong> : état du Proxmox en temps réel</li>
+            </ul>
+            <p><strong>Retirés en novembre 2026 :</strong> Pi-hole, Nextcloud, Home Assistant, Grafana, Jellyfin, Hermes Agent, Apache Guacamole, Uptime Kuma.</p>
+            <p><strong>Technologies utilisées :</strong></p>
+            <ul>
+              <li>Conteneurs <strong>LXC</strong> pour les services Linux légers, sur un réseau privé dédié</li>
+              <li><strong>VMs</strong> pour Windows Server 2025</li>
+              <li><strong>Docker</strong> pour le portail JML</li>
+              <li>Conteneurs créés par <strong>Terraform</strong> et configurés par <strong>Ansible</strong></li>
+              <li>Sauvegardes Proxmox vers un <strong>NAS Synology</strong></li>
+              <li>Exposition via <strong>Cloudflare Tunnel</strong></li>
+            </ul>
+            <ul class="tags"><li>Proxmox VE</li><li>LXC</li><li>Docker</li><li>Windows Server 2025</li><li>Terraform</li><li>Ansible</li></ul>
           </div>
-        </div>
+        </details>
 
-        <!-- Cloudflare Tunnel -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            ☁️ Exposition de services avec Cloudflare Tunnel
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <p><strong>Contexte :</strong> Pour exposer mes services homelab sur Internet sans ouvrir de ports sur ma box, j'utilise Cloudflare Tunnel — une solution sécurisée qui crée un tunnel chiffré entre mes services et Cloudflare.</p>
-              <p><strong>Services exposés :</strong></p>
-              <ul>
-                <li><code>portail-rh.sandrinede.com</code> — Portail web JML</li>
-                <li><code>wazuh.sandrinede.com</code> — Dashboard SIEM</li>
-                <li><code>infra.sandrinede.com</code> — Dashboard Proxmox temps réel</li>
-              </ul>
-              <p><strong>Ce que j'ai configuré :</strong></p>
-              <ul>
-                <li>Installation du daemon <code>cloudflared</code> sur les conteneurs LXC concernés</li>
-                <li>Création des tunnels et règles d'ingress dans le dashboard Cloudflare</li>
-                <li>Certificats HTTPS automatiques via Cloudflare</li>
-              </ul>
-              <p><strong>Avantages :</strong></p>
-              <ul>
-                <li>Aucun port ouvert sur la box — sécurité maximale</li>
-                <li>HTTPS automatique sur tous les sous-domaines</li>
-                <li>Protection DDoS incluse</li>
-              </ul>
-              <p style="margin-top:0.8rem;"><strong>Outils utilisés :</strong>&nbsp;
-                <span class="badge">Cloudflare Tunnel</span>
-                <span class="badge">cloudflared</span>
-                <span class="badge">Proxmox LXC</span>
-                <span class="badge">DNS Cloudflare</span>
-              </p>
-            </div>
+        <details>
+          <summary><span>Infrastructure as Code : Terraform, Ansible et OpenBao</span></summary>
+          <div class="inner">
+            <p><strong>Contexte :</strong> Créer et configurer les serveurs à la main, c'est long et difficile à refaire à l'identique. J'ai donc décrit mon homelab dans du code, versionné sur GitHub : si un conteneur casse, il se reconstruit avec deux commandes.</p>
+            <p><strong>Qui fait quoi :</strong></p>
+            <ul>
+              <li><strong>Terraform</strong> (l'architecte) crée les conteneurs Proxmox et leur réseau privé ; il montre toujours un <em>plan</em> avant de changer quoi que ce soit</li>
+              <li><strong>Ansible</strong> (l'installateur) entre dans les conteneurs et installe les logiciels : Docker et le portail web, le coffre-fort OpenBao</li>
+              <li><strong>OpenBao</strong> (le coffre-fort) garde les secrets ; chaque service a son propre badge et ne lit que ce qui le concerne</li>
+              <li><strong>Git et GitHub</strong> gardent l'historique de chaque changement</li>
+            </ul>
+            <p><strong>Ce que j'en retiens :</strong> aucun mot de passe dans le code, des changements relus avant d'être appliqués, et une infrastructure que je peux reconstruire. Les mêmes outils préparent le passage de mon TFE de 3e année sur AWS.</p>
+            <ul class="tags"><li>Terraform</li><li>Ansible</li><li>OpenBao</li><li>Proxmox VE</li><li>Git &amp; GitHub</li></ul>
           </div>
-        </div>
+        </details>
 
-        <!-- Homelab Proxmox -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🏠 Homelab Proxmox — Architecture et services
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <p><strong>Contexte :</strong> Mon homelab tourne sur un serveur Proxmox VE personnel. En novembre 2026, je l'ai recentré sur mes projets (TFE, Infrastructure as Code) et j'ai retiré les services que je n'utilisais plus.</p>
-              <p><strong>Services hébergés :</strong></p>
-              <ul>
-                <li>🪟 <strong>Windows Server 2025</strong> — deux contrôleurs de domaine Active Directory, et des machines de test (serveur, poste client)</li>
-                <li>🛡️ <strong>Wazuh</strong> — SIEM et détection d'intrusion</li>
-                <li>🏗️ <strong>Poste de pilotage IaC</strong> — Terraform et Ansible</li>
-                <li>🌐 <strong>Serveur web du portail JML</strong> — conteneurs Docker (portail, surveillance, base de données)</li>
-                <li>🔐 <strong>OpenBao</strong> — coffre-fort à secrets</li>
-                <li>📈 <strong>Page infra</strong> — état du Proxmox en temps réel</li>
-              </ul>
-              <p><strong>Retirés en novembre 2026 :</strong> Pi-hole, Nextcloud, Home Assistant, Grafana, Jellyfin, Hermès Agent, Apache Guacamole, Uptime Kuma.</p>
-              <p><strong>Technologies utilisées :</strong></p>
-              <ul>
-                <li>Conteneurs <strong>LXC</strong> pour les services Linux légers, sur un réseau privé dédié</li>
-                <li><strong>VMs</strong> pour Windows Server 2025</li>
-                <li><strong>Docker</strong> pour le portail JML</li>
-                <li>Conteneurs créés par <strong>Terraform</strong> et configurés par <strong>Ansible</strong></li>
-                <li>Sauvegardes Proxmox vers un <strong>NAS Synology</strong></li>
-                <li>Exposition via <strong>Cloudflare Tunnel</strong></li>
-              </ul>
-              <p style="margin-top:0.8rem;"><strong>Outils utilisés :</strong>&nbsp;
-                <span class="badge">Proxmox VE</span>
-                <span class="badge">LXC</span>
-                <span class="badge">Docker</span>
-                <span class="badge">Windows Server 2025</span>
-                <span class="badge">Terraform</span>
-                <span class="badge">Ansible</span>
-              </p>
-            </div>
+        <details>
+          <summary><span>Déploiement de Wazuh SIEM</span></summary>
+          <div class="inner">
+            <p><strong>Contexte :</strong> Dans le cadre de mon TFE, j'ai déployé Wazuh pour monitorer l'infrastructure et détecter les événements de sécurité sur mes contrôleurs de domaine.</p>
+            <p><strong>Infrastructure :</strong></p>
+            <ul>
+              <li>Installation de Wazuh sur une VM Ubuntu dédiée dans Proxmox</li>
+              <li>Agents Wazuh installés sur les deux contrôleurs de domaine (Windows Server 2025)</li>
+              <li>Dashboard exposé via <strong>Cloudflare Tunnel</strong> sous <code>wazuh.sandrinede.com</code></li>
+              <li>Index configuré : <code>wazuh-states-vulnerabilities-*</code></li>
+            </ul>
+            <p><strong>Ce que j'ai configuré :</strong></p>
+            <ul>
+              <li>Création d'un service systemd <code>wazuh-start.service</code> pour le bon ordre de démarrage</li>
+              <li>Configuration des dashboards de monitoring dans l'interface web</li>
+              <li>Connexion des agents Windows au manager Wazuh</li>
+            </ul>
+            <p><strong>Problèmes rencontrés :</strong></p>
+            <ul>
+              <li>L'index <code>wazuh-alerts-*</code> restait vide à cause d'une incompatibilité de version avec Filebeat</li>
+              <li>Ordre de démarrage des services incorrect au boot, résolu avec un service systemd personnalisé</li>
+            </ul>
+            <p><strong>Résultat :</strong> Dashboard SIEM fonctionnel avec visibilité sur les vulnérabilités et les événements système.</p>
+            <ul class="tags"><li>Wazuh</li><li>Ubuntu</li><li>Proxmox</li><li>Cloudflare Tunnel</li><li>Windows Server 2025</li></ul>
           </div>
-        </div>
+        </details>
 
-        <!-- Infrastructure as Code -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🏗️ Infrastructure as Code — Terraform, Ansible et OpenBao
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <p><strong>Contexte :</strong> Créer et configurer les serveurs à la main, c'est long et difficile à refaire à l'identique. J'ai donc décrit mon homelab dans du code, versionné sur GitHub : si un conteneur casse, il se reconstruit avec deux commandes.</p>
-              <p><strong>Qui fait quoi :</strong></p>
-              <ul>
-                <li><strong>Terraform</strong> (l'architecte) crée les conteneurs Proxmox et leur réseau privé ; il montre toujours un <em>plan</em> avant de changer quoi que ce soit</li>
-                <li><strong>Ansible</strong> (l'installateur) entre dans les conteneurs et installe les logiciels : Docker et le portail web, le coffre-fort OpenBao</li>
-                <li><strong>OpenBao</strong> (le coffre-fort) garde les secrets ; chaque service a son propre badge et ne lit que ce qui le concerne</li>
-                <li><strong>Git et GitHub</strong> gardent l'historique de chaque changement</li>
-              </ul>
-              <p><strong>Ce que j'en retiens :</strong> aucun mot de passe dans le code, des changements relus avant d'être appliqués, et une infrastructure que je peux reconstruire. Les mêmes outils préparent le passage de mon TFE de 3e année sur AWS.</p>
-              <p style="margin-top:0.8rem;"><strong>Outils utilisés :</strong>&nbsp;
-                <span class="badge">Terraform</span>
-                <span class="badge">Ansible</span>
-                <span class="badge">OpenBao</span>
-                <span class="badge">Proxmox VE</span>
-                <span class="badge">Git &amp; GitHub</span>
-              </p>
-            </div>
+        <details>
+          <summary><span>Exposition de services avec Cloudflare Tunnel</span></summary>
+          <div class="inner">
+            <p><strong>Contexte :</strong> Pour exposer mes services homelab sur Internet sans ouvrir de ports sur ma box, j'utilise Cloudflare Tunnel, une solution qui crée un tunnel chiffré entre mes services et Cloudflare.</p>
+            <p><strong>Services exposés :</strong></p>
+            <ul>
+              <li><code>portail-rh.sandrinede.com</code> : portail web JML</li>
+              <li><code>wazuh.sandrinede.com</code> : dashboard SIEM</li>
+              <li><code>infra.sandrinede.com</code> : dashboard Proxmox temps réel</li>
+            </ul>
+            <p><strong>Ce que j'ai configuré :</strong></p>
+            <ul>
+              <li>Installation du daemon <code>cloudflared</code> sur les conteneurs LXC concernés</li>
+              <li>Création des tunnels et règles d'ingress dans le dashboard Cloudflare</li>
+              <li>Certificats HTTPS automatiques via Cloudflare</li>
+            </ul>
+            <p><strong>Avantages :</strong></p>
+            <ul>
+              <li>Aucun port ouvert sur la box</li>
+              <li>HTTPS automatique sur tous les sous-domaines</li>
+              <li>Protection DDoS incluse</li>
+            </ul>
+            <ul class="tags"><li>Cloudflare Tunnel</li><li>cloudflared</li><li>Proxmox LXC</li><li>DNS Cloudflare</li></ul>
           </div>
-        </div>
+        </details>
 
-        <!-- JML -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🔒 Automatisation JML — Active Directory &amp; Entra ID
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <p><strong>Contexte :</strong> Mon TFE porte sur l'automatisation du cycle de vie des comptes utilisateurs (Joiners-Movers-Leavers) dans un environnement hybride Active Directory et Entra ID (Azure AD).</p>
-              <p><strong>Ce que j'ai développé :</strong></p>
-              <ul>
-                <li>Scripts PowerShell pour créer, modifier et désactiver des comptes AD</li>
-                <li>Synchronisation avec <strong>Entra ID</strong> via Microsoft Entra Connect</li>
-                <li>Portail web RH exposé sous <code>portail-rh.sandrinede.com</code></li>
-                <li>Interface graphique <strong>WPF</strong> pour les actions sans ligne de commande</li>
-                <li>Intégration <strong>Microsoft Graph API</strong> pour les actions cloud</li>
-                <li>Monitoring des événements via <strong>Wazuh SIEM</strong></li>
-              </ul>
-              <p><strong>Infrastructure AD :</strong></p>
-              <ul>
-                <li>Domaine Active Directory de lab avec deux contrôleurs de domaine (principal et secondaire)</li>
-                <li>Synchronisation hybride vers Entra ID</li>
-              </ul>
-              <p><strong>Résultat :</strong> Système JML complet opérationnel — de la création du compte AD jusqu'à la synchronisation cloud, avec portail web et interface graphique.</p>
-              <p style="margin-top:0.8rem;"><strong>Outils utilisés :</strong>&nbsp;
-                <span class="badge">PowerShell</span>
-                <span class="badge">Active Directory</span>
-                <span class="badge">Entra ID</span>
-                <span class="badge">Microsoft Graph API</span>
-                <span class="badge">WPF</span>
-                <span class="badge">Windows Server 2025</span>
-              </p>
-            </div>
+        <details>
+          <summary><span>Apache Guacamole : RDP via navigateur<small>Service retiré en novembre 2026</small></span></summary>
+          <div class="inner">
+            <p class="retired">Note conservée pour la démarche : le service n'est plus en ligne.</p>
+            <p><strong>Contexte :</strong> J'avais besoin d'accéder à mes machines Windows Server 2025 via RDP depuis n'importe où, sans exposer le port 3389 sur Internet. Apache Guacamole permet d'accéder au bureau à distance via un simple navigateur web.</p>
+            <p><strong>Infrastructure :</strong></p>
+            <ul>
+              <li>Déploiement via <strong>Docker Compose</strong> sur un conteneur LXC Proxmox</li>
+              <li>Stack composée de deux conteneurs : <code>guacamole</code> et <code>guacd</code></li>
+              <li>Backend de stockage : fichier de configuration XML (mode sans base de données)</li>
+              <li>Exposition publique via <strong>Cloudflare Tunnel</strong> sous <code>rdp.sandrinede.com/guacamole</code></li>
+            </ul>
+            <p><strong>Ce que j'avais configuré :</strong></p>
+            <ul>
+              <li>Connexion RDP vers les contrôleurs de domaine avec authentification domaine</li>
+              <li>Lancement automatique de l'interface WPF GUI JML au démarrage de la session RDP</li>
+              <li>Configuration du tunnel Cloudflare pour router le trafic HTTPS vers Guacamole</li>
+            </ul>
+            <p><strong>Problèmes rencontrés :</strong></p>
+            <ul>
+              <li>Le chemin <code>/guacamole</code> nécessitait une configuration spécifique côté Cloudflare Tunnel</li>
+              <li>Un backend <strong>MySQL</strong> aurait permis de gérer les utilisateurs plus facilement</li>
+            </ul>
+            <p><strong>Résultat :</strong> Accès RDP sécurisé depuis n'importe quel navigateur, sans VPN, sans exposition de port RDP.</p>
+            <ul class="tags"><li>Apache Guacamole</li><li>Docker Compose</li><li>Proxmox LXC</li><li>Cloudflare Tunnel</li><li>Windows Server 2025</li></ul>
           </div>
-        </div>
+        </details>
 
-        <!-- Pi-hole -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🌐 Pi-hole — Filtrage DNS sur le réseau
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <p style="font-size:0.85rem;color:#6b7280;"><em>Statut : service retiré en novembre 2026 ; note conservée pour la démarche.</em></p>
-              <p><strong>Contexte :</strong> Pi-hole est un serveur DNS qui bloque les publicités et les domaines malveillants pour tous les appareils du réseau, sans installer d'extension dans chaque navigateur.</p>
-              <p><strong>Ce que j'ai mis en place :</strong></p>
-              <ul>
-                <li>Installation de Pi-hole sur un conteneur LXC Proxmox</li>
-                <li>Configuration comme serveur DNS primaire du réseau</li>
-                <li>Gestion des listes de blocage (publicités, trackers, malwares)</li>
-                <li>Vérification du trafic DNS via le dashboard Pi-hole</li>
-                <li>DNS local pour résoudre les noms de mes services internes</li>
-              </ul>
-              <p><strong>Résultat :</strong> Blocage des publicités et trackers sur l'ensemble du réseau domestique, avec visibilité complète sur les requêtes DNS.</p>
-              <p style="margin-top:0.8rem;"><strong>Outils utilisés :</strong>&nbsp;
-                <span class="badge">Pi-hole</span>
-                <span class="badge">Proxmox LXC</span>
-                <span class="badge">DNS</span>
-                <span class="badge">Raspberry Pi</span>
-              </p>
-            </div>
+        <details>
+          <summary><span>Pi-hole : filtrage DNS sur le réseau<small>Service retiré en novembre 2026</small></span></summary>
+          <div class="inner">
+            <p class="retired">Note conservée pour la démarche : le service n'est plus en ligne.</p>
+            <p><strong>Contexte :</strong> Pi-hole est un serveur DNS qui bloque les publicités et les domaines malveillants pour tous les appareils du réseau, sans installer d'extension dans chaque navigateur.</p>
+            <p><strong>Ce que j'avais mis en place :</strong></p>
+            <ul>
+              <li>Installation de Pi-hole sur un conteneur LXC Proxmox</li>
+              <li>Configuration comme serveur DNS primaire du réseau</li>
+              <li>Gestion des listes de blocage (publicités, trackers, malwares)</li>
+              <li>Vérification du trafic DNS via le dashboard Pi-hole</li>
+              <li>DNS local pour résoudre les noms de mes services internes</li>
+            </ul>
+            <p><strong>Résultat :</strong> Blocage des publicités et trackers sur l'ensemble du réseau domestique, avec visibilité complète sur les requêtes DNS.</p>
+            <ul class="tags"><li>Pi-hole</li><li>Proxmox LXC</li><li>DNS</li><li>Raspberry Pi</li></ul>
           </div>
-        </div>
+        </details>
 
-        <!-- Grafana -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            📊 Grafana — Dashboard de monitoring Proxmox
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <p style="font-size:0.85rem;color:#6b7280;"><em>Statut : Grafana retiré en novembre 2026. La page infra.sandrinede.com continue de fonctionner (page web qui interroge directement l'API Proxmox).</em></p>
-              <p><strong>Contexte :</strong> J'ai déployé Grafana pour avoir une vue en temps réel de l'état de mon infrastructure Proxmox — CPU, RAM, stockage et état des VMs/LXC.</p>
-              <p><strong>Ce que j'ai mis en place :</strong></p>
-              <ul>
-                <li>Grafana déployé dans un conteneur LXC Proxmox</li>
-                <li>Connexion à l'API Proxmox via un token read-only dédié</li>
-                <li>Dashboard temps réel exposé sous <code>infra.sandrinede.com</code></li>
-                <li>Visualisation de l'état de tous les conteneurs et VMs</li>
-              </ul>
-              <p><strong>Résultat :</strong> Dashboard de monitoring en temps réel accessible publiquement — visible directement depuis le portfolio.</p>
-              <p style="margin-top:0.8rem;"><strong>Outils utilisés :</strong>&nbsp;
-                <span class="badge">Grafana</span>
-                <span class="badge">Proxmox API</span>
-                <span class="badge">Proxmox LXC</span>
-                <span class="badge">Cloudflare Tunnel</span>
-              </p>
-            </div>
+        <details>
+          <summary><span>Grafana : dashboard de monitoring Proxmox<small>Grafana retiré en novembre 2026</small></span></summary>
+          <div class="inner">
+            <p class="retired">La page infra.sandrinede.com continue de fonctionner : c'est maintenant une page web qui interroge directement l'API Proxmox.</p>
+            <p><strong>Contexte :</strong> J'avais déployé Grafana pour avoir une vue en temps réel de l'état de mon infrastructure Proxmox : CPU, RAM, stockage et état des VMs/LXC.</p>
+            <p><strong>Ce que j'avais mis en place :</strong></p>
+            <ul>
+              <li>Grafana déployé dans un conteneur LXC Proxmox</li>
+              <li>Connexion à l'API Proxmox via un token read-only dédié</li>
+              <li>Dashboard temps réel exposé sous <code>infra.sandrinede.com</code></li>
+              <li>Visualisation de l'état de tous les conteneurs et VMs</li>
+            </ul>
+            <p><strong>Résultat :</strong> Dashboard de monitoring en temps réel, visible depuis le portfolio pendant que Grafana était en service.</p>
+            <ul class="tags"><li>Grafana</li><li>Proxmox API</li><li>Proxmox LXC</li><li>Cloudflare Tunnel</li></ul>
           </div>
-        </div>
+        </details>
 
       </div>
     </section>
 
     <!-- GLOSSAIRE -->
-    <section id="glossaire">
-      <h3>Glossaire</h3>
-      <p class="section-desc">Définitions des termes techniques utilisés dans mes projets.</p>
-      <div class="accordion-wrap">
+    <section class="block" id="glossaire">
+      <div class="block-head">
+        <h2>Glossaire</h2>
+        <p class="desc">Les termes techniques utilisés dans mes projets, expliqués simplement.</p>
+      </div>
+      <div class="stack-list">
 
-        <!-- Virtualisation -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🖥️ Virtualisation &amp; Infrastructure
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <dl class="glossary-grid">
-                <dt>Proxmox VE</dt><dd>Hyperviseur open-source basé sur Linux permettant de gérer des machines virtuelles (VMs) et des conteneurs LXC depuis une interface web.</dd>
-                <dt>VM</dt><dd>Machine Virtuelle — émulation complète d'un ordinateur physique, avec son propre OS, isolée du système hôte.</dd>
-                <dt>LXC</dt><dd>Linux Container — conteneur léger qui partage le noyau Linux de l'hôte. Plus léger qu'une VM, idéal pour les services Linux simples.</dd>
-                <dt>Docker</dt><dd>Plateforme de conteneurisation qui permet d'empaqueter une application et ses dépendances dans un conteneur portable et isolé.</dd>
-                <dt>Docker Compose</dt><dd>Outil permettant de définir et gérer plusieurs conteneurs Docker via un fichier YAML, simplifiant le déploiement de stacks applicatives.</dd>
-                <dt>Hyperviseur</dt><dd>Logiciel qui permet de faire tourner plusieurs systèmes d'exploitation sur une même machine physique en les isolant les uns des autres.</dd>
-                <dt>Snapshot</dt><dd>Capture de l'état d'une VM ou d'un conteneur à un instant précis, permettant de revenir en arrière en cas de problème.</dd>
-                <dt>Stack</dt><dd>Ensemble de logiciels/services qui fonctionnent ensemble pour faire tourner une application. Ex: la stack Guacamole = conteneur guacamole + conteneur guacd.</dd>
-                <dt>Daemon</dt><dd>Programme qui tourne en arrière-plan en permanence sur un système Linux, sans interface graphique. Ex: cloudflared maintient le tunnel Cloudflare actif.</dd>
-              </dl>
-            </div>
+        <details>
+          <summary><span>Virtualisation &amp; infrastructure</span></summary>
+          <div class="inner">
+            <dl class="gloss">
+              <dt>Proxmox VE</dt><dd>Hyperviseur open-source basé sur Linux permettant de gérer des machines virtuelles (VMs) et des conteneurs LXC depuis une interface web.</dd>
+              <dt>VM</dt><dd>Machine Virtuelle : émulation complète d'un ordinateur physique, avec son propre OS, isolée du système hôte.</dd>
+              <dt>LXC</dt><dd>Linux Container : conteneur léger qui partage le noyau Linux de l'hôte. Plus léger qu'une VM, idéal pour les services Linux simples.</dd>
+              <dt>Docker</dt><dd>Plateforme de conteneurisation qui permet d'empaqueter une application et ses dépendances dans un conteneur portable et isolé.</dd>
+              <dt>Docker Compose</dt><dd>Outil permettant de définir et gérer plusieurs conteneurs Docker via un fichier YAML, simplifiant le déploiement de stacks applicatives.</dd>
+              <dt>Hyperviseur</dt><dd>Logiciel qui permet de faire tourner plusieurs systèmes d'exploitation sur une même machine physique en les isolant les uns des autres.</dd>
+              <dt>Snapshot</dt><dd>Capture de l'état d'une VM ou d'un conteneur à un instant précis, permettant de revenir en arrière en cas de problème.</dd>
+              <dt>Stack</dt><dd>Ensemble de logiciels/services qui fonctionnent ensemble pour faire tourner une application. Ex : la stack Guacamole = conteneur guacamole + conteneur guacd.</dd>
+              <dt>Daemon</dt><dd>Programme qui tourne en arrière-plan en permanence sur un système Linux, sans interface graphique. Ex : cloudflared maintient le tunnel Cloudflare actif.</dd>
+            </dl>
           </div>
-        </div>
+        </details>
 
-        <!-- Réseau -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🌐 Réseau
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <dl class="glossary-grid">
-                <dt>DNS</dt><dd>Domain Name System — système qui traduit les noms de domaine (ex: sandrinede.com) en adresses IP compréhensibles par les machines.</dd>
-                <dt>DHCP</dt><dd>Dynamic Host Configuration Protocol — protocole qui attribue automatiquement une adresse IP aux appareils qui se connectent au réseau.</dd>
-                <dt>VPN</dt><dd>Virtual Private Network — tunnel chiffré entre deux points sur Internet, permettant de sécuriser les communications ou d'accéder à un réseau privé à distance.</dd>
-                <dt>Tunnel</dt><dd>Connexion chiffrée entre deux points qui encapsule le trafic réseau. Utilisé ici via Cloudflare pour exposer des services sans ouvrir de ports.</dd>
-                <dt>VLAN</dt><dd>Virtual LAN — segmentation logique d'un réseau physique en plusieurs réseaux virtuels isolés, pour des raisons de sécurité ou d'organisation.</dd>
-                <dt>Pare-feu</dt><dd>Système de sécurité qui filtre le trafic réseau entrant et sortant selon des règles définies, pour protéger le réseau des accès non autorisés.</dd>
-                <dt>Proxy</dt><dd>Serveur intermédiaire entre un client et un serveur, qui peut filtrer, mettre en cache ou anonymiser les requêtes réseau.</dd>
-                <dt>RDP</dt><dd>Remote Desktop Protocol — protocole Microsoft permettant de prendre le contrôle d'un bureau Windows à distance via le réseau.</dd>
-                <dt>SSH</dt><dd>Secure Shell — protocole chiffré permettant d'accéder à distance à un terminal Linux/Unix de manière sécurisée.</dd>
-                <dt>Port</dt><dd>Point d'entrée numérique sur un serveur pour un service spécifique. Ex: port 80 pour HTTP, 443 pour HTTPS, 3389 pour RDP. Cloudflare Tunnel évite d'ouvrir ces ports.</dd>
-                <dt>Sous-domaine</dt><dd>Préfixe ajouté à un nom de domaine principal. Ex: wazuh.sandrinede.com, infra.sandrinede.com sont des sous-domaines de sandrinede.com.</dd>
-                <dt>Pi-hole</dt><dd>Serveur DNS local qui bloque les publicités et domaines malveillants pour tous les appareils du réseau, sans configuration sur chaque appareil.</dd>
-              </dl>
-            </div>
+        <details>
+          <summary><span>Réseau</span></summary>
+          <div class="inner">
+            <dl class="gloss">
+              <dt>DNS</dt><dd>Domain Name System : système qui traduit les noms de domaine (ex : sandrinede.com) en adresses IP compréhensibles par les machines.</dd>
+              <dt>DHCP</dt><dd>Dynamic Host Configuration Protocol : protocole qui attribue automatiquement une adresse IP aux appareils qui se connectent au réseau.</dd>
+              <dt>VPN</dt><dd>Virtual Private Network : tunnel chiffré entre deux points sur Internet, permettant de sécuriser les communications ou d'accéder à un réseau privé à distance.</dd>
+              <dt>Tunnel</dt><dd>Connexion chiffrée entre deux points qui encapsule le trafic réseau. Utilisé ici via Cloudflare pour exposer des services sans ouvrir de ports.</dd>
+              <dt>VLAN</dt><dd>Virtual LAN : segmentation logique d'un réseau physique en plusieurs réseaux virtuels isolés, pour des raisons de sécurité ou d'organisation.</dd>
+              <dt>Pare-feu</dt><dd>Système de sécurité qui filtre le trafic réseau entrant et sortant selon des règles définies, pour protéger le réseau des accès non autorisés.</dd>
+              <dt>Proxy</dt><dd>Serveur intermédiaire entre un client et un serveur, qui peut filtrer, mettre en cache ou anonymiser les requêtes réseau.</dd>
+              <dt>RDP</dt><dd>Remote Desktop Protocol : protocole Microsoft permettant de prendre le contrôle d'un bureau Windows à distance via le réseau.</dd>
+              <dt>SSH</dt><dd>Secure Shell : protocole chiffré permettant d'accéder à distance à un terminal Linux/Unix de manière sécurisée.</dd>
+              <dt>Port</dt><dd>Point d'entrée numérique sur un serveur pour un service spécifique. Ex : port 80 pour HTTP, 443 pour HTTPS, 3389 pour RDP. Cloudflare Tunnel évite d'ouvrir ces ports.</dd>
+              <dt>Sous-domaine</dt><dd>Préfixe ajouté à un nom de domaine principal. Ex : wazuh.sandrinede.com, infra.sandrinede.com sont des sous-domaines de sandrinede.com.</dd>
+              <dt>Pi-hole</dt><dd>Serveur DNS local qui bloque les publicités et domaines malveillants pour tous les appareils du réseau, sans configuration sur chaque appareil.</dd>
+            </dl>
           </div>
-        </div>
+        </details>
 
-        <!-- Systèmes & AD -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            👤 Systèmes &amp; Active Directory
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <dl class="glossary-grid">
-                <dt>Active Directory</dt><dd>Service d'annuaire Microsoft qui centralise la gestion des utilisateurs, ordinateurs et ressources d'un réseau Windows (authentification, droits, politiques).</dd>
-                <dt>Entra ID</dt><dd>Anciennement Azure Active Directory — service d'identité cloud de Microsoft qui gère les accès aux applications et ressources cloud.</dd>
-                <dt>Domaine</dt><dd>Ensemble d'ordinateurs et d'utilisateurs gérés centralement par un Active Directory. Tous les objets partagent la même base de données d'annuaire.</dd>
-                <dt>Contrôleur de domaine</dt><dd>Serveur Windows qui héberge Active Directory et gère l'authentification et les politiques pour tous les objets du domaine.</dd>
-                <dt>OU</dt><dd>Organizational Unit — unité organisationnelle dans Active Directory permettant de regrouper et organiser les objets pour y appliquer des GPO.</dd>
-                <dt>GPO</dt><dd>Group Policy Object — ensemble de règles et paramètres appliqués automatiquement aux utilisateurs et ordinateurs d'un domaine Active Directory.</dd>
-                <dt>JML</dt><dd>Joiners-Movers-Leavers — processus RH et IT de gestion du cycle de vie des comptes : création à l'arrivée, modification en cas de changement de poste, désactivation au départ.</dd>
-                <dt>LDAP</dt><dd>Lightweight Directory Access Protocol — protocole standard pour accéder et modifier les annuaires comme Active Directory.</dd>
-                <dt>PowerShell</dt><dd>Langage de script et shell de Microsoft, très utilisé pour l'automatisation des tâches d'administration Windows et Active Directory.</dd>
-                <dt>WPF</dt><dd>Windows Presentation Foundation — framework Microsoft pour créer des interfaces graphiques (GUI) pour les applications Windows.</dd>
-              </dl>
-            </div>
+        <details>
+          <summary><span>Systèmes &amp; Active Directory</span></summary>
+          <div class="inner">
+            <dl class="gloss">
+              <dt>Active Directory</dt><dd>Service d'annuaire Microsoft qui centralise la gestion des utilisateurs, ordinateurs et ressources d'un réseau Windows (authentification, droits, politiques).</dd>
+              <dt>Entra ID</dt><dd>Anciennement Azure Active Directory : service d'identité cloud de Microsoft qui gère les accès aux applications et ressources cloud.</dd>
+              <dt>Domaine</dt><dd>Ensemble d'ordinateurs et d'utilisateurs gérés centralement par un Active Directory. Tous les objets partagent la même base de données d'annuaire.</dd>
+              <dt>Contrôleur de domaine</dt><dd>Serveur Windows qui héberge Active Directory et gère l'authentification et les politiques pour tous les objets du domaine.</dd>
+              <dt>OU</dt><dd>Organizational Unit : unité organisationnelle dans Active Directory permettant de regrouper et organiser les objets pour y appliquer des GPO.</dd>
+              <dt>GPO</dt><dd>Group Policy Object : ensemble de règles et paramètres appliqués automatiquement aux utilisateurs et ordinateurs d'un domaine Active Directory.</dd>
+              <dt>JML</dt><dd>Joiners-Movers-Leavers : processus RH et IT de gestion du cycle de vie des comptes : création à l'arrivée, modification en cas de changement de poste, désactivation au départ.</dd>
+              <dt>LDAP</dt><dd>Lightweight Directory Access Protocol : protocole standard pour accéder et modifier les annuaires comme Active Directory.</dd>
+              <dt>PowerShell</dt><dd>Langage de script et shell de Microsoft, très utilisé pour l'automatisation des tâches d'administration Windows et Active Directory.</dd>
+              <dt>WPF</dt><dd>Windows Presentation Foundation : framework Microsoft pour créer des interfaces graphiques (GUI) pour les applications Windows.</dd>
+            </dl>
           </div>
-        </div>
+        </details>
 
-        <!-- Sécurité -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🛡️ Sécurité
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <dl class="glossary-grid">
-                <dt>SIEM</dt><dd>Security Information and Event Management — système qui collecte, analyse et corrèle les logs et événements de sécurité de l'infrastructure pour détecter les menaces.</dd>
-                <dt>Wazuh</dt><dd>Solution SIEM open-source qui surveille les systèmes, détecte les intrusions, analyse les vulnérabilités et génère des alertes de sécurité.</dd>
-                <dt>IAM</dt><dd>Identity and Access Management — ensemble de processus et outils pour gérer les identités numériques et contrôler qui a accès à quoi dans un système.</dd>
-                <dt>MFA</dt><dd>Multi-Factor Authentication — méthode d'authentification qui exige au moins deux preuves d'identité (ex: mot de passe + code SMS) pour accéder à un compte.</dd>
-                <dt>Zero Trust</dt><dd>Modèle de sécurité qui ne fait confiance à aucun utilisateur ou appareil par défaut, même à l'intérieur du réseau. Chaque accès doit être vérifié.</dd>
-                <dt>Chiffrement</dt><dd>Transformation des données en un format illisible sans clé de déchiffrement, pour protéger les informations en transit ou au repos.</dd>
-                <dt>HTTPS</dt><dd>HTTP Sécurisé — version chiffrée du protocole web HTTP, utilisant TLS pour protéger les échanges entre le navigateur et le serveur.</dd>
-                <dt>Certificat SSL/TLS</dt><dd>Fichier numérique qui authentifie l'identité d'un site web et chiffre les communications, matérialisé par le cadenas dans le navigateur.</dd>
-              </dl>
-            </div>
+        <details>
+          <summary><span>Sécurité</span></summary>
+          <div class="inner">
+            <dl class="gloss">
+              <dt>SIEM</dt><dd>Security Information and Event Management : système qui collecte, analyse et corrèle les logs et événements de sécurité de l'infrastructure pour détecter les menaces.</dd>
+              <dt>Wazuh</dt><dd>Solution SIEM open-source qui surveille les systèmes, détecte les intrusions, analyse les vulnérabilités et génère des alertes de sécurité.</dd>
+              <dt>IAM</dt><dd>Identity and Access Management : ensemble de processus et outils pour gérer les identités numériques et contrôler qui a accès à quoi dans un système.</dd>
+              <dt>MFA</dt><dd>Multi-Factor Authentication : méthode d'authentification qui exige au moins deux preuves d'identité (ex : mot de passe + code SMS) pour accéder à un compte.</dd>
+              <dt>Zero Trust</dt><dd>Modèle de sécurité qui ne fait confiance à aucun utilisateur ou appareil par défaut, même à l'intérieur du réseau. Chaque accès doit être vérifié.</dd>
+              <dt>Chiffrement</dt><dd>Transformation des données en un format illisible sans clé de déchiffrement, pour protéger les informations en transit ou au repos.</dd>
+              <dt>HTTPS</dt><dd>HTTP Sécurisé : version chiffrée du protocole web HTTP, utilisant TLS pour protéger les échanges entre le navigateur et le serveur.</dd>
+              <dt>Certificat SSL/TLS</dt><dd>Fichier numérique qui authentifie l'identité d'un site web et chiffre les communications, matérialisé par le cadenas dans le navigateur.</dd>
+              <dt>OWASP Top 10</dt><dd>Liste de référence des 10 risques de sécurité les plus critiques pour les applications web, publiée par la fondation OWASP.</dd>
+              <dt>Injection SQL</dt><dd>Attaque où la saisie d'un utilisateur modifie la requête SQL exécutée par le serveur. On s'en protège avec des requêtes paramétrées.</dd>
+              <dt>SBOM</dt><dd>Software Bill of Materials : inventaire de tous les composants d'un logiciel (bibliothèques, versions), pour savoir vite qui est touché par une faille.</dd>
+              <dt>Cyber Resilience Act</dt><dd>Règlement européen qui impose des exigences de cybersécurité aux produits comportant des éléments numériques vendus dans l'UE.</dd>
+            </dl>
           </div>
-        </div>
+        </details>
 
-        <!-- Cloud -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            ☁️ Cloud
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <dl class="glossary-grid">
-                <dt>IaaS</dt><dd>Infrastructure as a Service — modèle cloud où le fournisseur gère le matériel et la virtualisation. L'utilisateur gère l'OS, les applications et les données. Ex: AWS EC2, Azure VM.</dd>
-                <dt>PaaS</dt><dd>Platform as a Service — modèle cloud où le fournisseur gère l'infrastructure et l'OS. L'utilisateur se concentre uniquement sur son application. Ex: Heroku, Azure App Service.</dd>
-                <dt>SaaS</dt><dd>Software as a Service — logiciel hébergé et géré entièrement par le fournisseur, accessible via navigateur. L'utilisateur ne gère rien. Ex: Gmail, Microsoft 365, Zoom.</dd>
-                <dt>API</dt><dd>Application Programming Interface — interface qui permet à deux applications de communiquer entre elles. Ex: l'API Proxmox permet à Grafana de récupérer les données de l'infrastructure.</dd>
-                <dt>API REST</dt><dd>Type d'API qui fonctionne via HTTP. Elle utilise des requêtes GET (lire), POST (créer), PUT (modifier) et DELETE (supprimer) pour interagir avec un service distant.</dd>
-                <dt>Token</dt><dd>Clé d'accès temporaire utilisée pour s'authentifier auprès d'une API sans utiliser un mot de passe. Ex: le token read-only Proxmox utilisé par Grafana.</dd>
-                <dt>Azure</dt><dd>Plateforme cloud de Microsoft offrant des services d'infrastructure, d'identité (Entra ID), de sécurité et d'applications à l'échelle mondiale.</dd>
-                <dt>AWS</dt><dd>Amazon Web Services — plateforme cloud d'Amazon, leader du marché, offrant plus de 200 services (calcul, stockage, base de données, IA...).</dd>
-                <dt>Cloudflare</dt><dd>Service réseau mondial offrant DNS, CDN, protection DDoS et tunnels sécurisés. Utilisé ici pour exposer les services du homelab sans ouvrir de ports.</dd>
-                <dt>CDN</dt><dd>Content Delivery Network — réseau de serveurs répartis géographiquement pour distribuer le contenu web au plus près des utilisateurs et réduire la latence.</dd>
-                <dt>Microsoft Graph API</dt><dd>API REST de Microsoft permettant d'interagir avec les services Microsoft 365 et Entra ID (gestion des utilisateurs, groupes, mails...) via des requêtes HTTP.</dd>
-                <dt>Entra Connect</dt><dd>Outil Microsoft qui synchronise les comptes d'un Active Directory on-premises vers Entra ID (Azure AD), permettant une gestion d'identité hybride.</dd>
-                <dt>Tenant</dt><dd>Instance dédiée des services Microsoft 365 / Entra ID d'une organisation. Chaque entreprise ou lab a son propre tenant avec ses utilisateurs et ressources.</dd>
-              </dl>
-            </div>
+        <details>
+          <summary><span>Cloud</span></summary>
+          <div class="inner">
+            <dl class="gloss">
+              <dt>IaaS</dt><dd>Infrastructure as a Service : modèle cloud où le fournisseur gère le matériel et la virtualisation. L'utilisateur gère l'OS, les applications et les données. Ex : AWS EC2, Azure VM.</dd>
+              <dt>PaaS</dt><dd>Platform as a Service : modèle cloud où le fournisseur gère l'infrastructure et l'OS. L'utilisateur se concentre uniquement sur son application. Ex : Heroku, Azure App Service.</dd>
+              <dt>SaaS</dt><dd>Software as a Service : logiciel hébergé et géré entièrement par le fournisseur, accessible via navigateur. L'utilisateur ne gère rien. Ex : Gmail, Microsoft 365, Zoom.</dd>
+              <dt>API</dt><dd>Application Programming Interface : interface qui permet à deux applications de communiquer entre elles. Ex : l'API Proxmox permet à la page infra de récupérer les données de l'infrastructure.</dd>
+              <dt>API REST</dt><dd>Type d'API qui fonctionne via HTTP. Elle utilise des requêtes GET (lire), POST (créer), PUT (modifier) et DELETE (supprimer) pour interagir avec un service distant.</dd>
+              <dt>Token</dt><dd>Clé d'accès temporaire utilisée pour s'authentifier auprès d'une API sans utiliser un mot de passe. Ex : un token read-only Proxmox.</dd>
+              <dt>Azure</dt><dd>Plateforme cloud de Microsoft offrant des services d'infrastructure, d'identité (Entra ID), de sécurité et d'applications à l'échelle mondiale.</dd>
+              <dt>AWS</dt><dd>Amazon Web Services : plateforme cloud d'Amazon, offrant plus de 200 services (calcul, stockage, base de données, IA...).</dd>
+              <dt>Cloudflare</dt><dd>Service réseau mondial offrant DNS, CDN, protection DDoS et tunnels sécurisés. Utilisé ici pour exposer les services du homelab sans ouvrir de ports.</dd>
+              <dt>CDN</dt><dd>Content Delivery Network : réseau de serveurs répartis géographiquement pour distribuer le contenu web au plus près des utilisateurs et réduire la latence.</dd>
+              <dt>Microsoft Graph API</dt><dd>API REST de Microsoft permettant d'interagir avec les services Microsoft 365 et Entra ID (gestion des utilisateurs, groupes, mails...) via des requêtes HTTP.</dd>
+              <dt>Entra Connect</dt><dd>Outil Microsoft qui synchronise les comptes d'un Active Directory on-premises vers Entra ID (Azure AD), permettant une gestion d'identité hybride.</dd>
+              <dt>Tenant</dt><dd>Instance dédiée des services Microsoft 365 / Entra ID d'une organisation. Chaque entreprise ou lab a son propre tenant avec ses utilisateurs et ressources.</dd>
+            </dl>
           </div>
-        </div>
+        </details>
 
-        <!-- AWS -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🟠 Amazon Web Services (AWS)
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <dl class="glossary-grid">
-                <dt>EC2</dt><dd>Elastic Compute Cloud — service AWS qui permet de louer des serveurs virtuels (instances) dans le cloud. C'est le service IaaS de base d'AWS.</dd>
-                <dt>S3</dt><dd>Simple Storage Service — service de stockage objet AWS permettant de stocker et récupérer n'importe quelle quantité de données. Très utilisé pour les sauvegardes, sites statiques et fichiers.</dd>
-                <dt>IAM (AWS)</dt><dd>Identity and Access Management — service AWS qui gère les utilisateurs, groupes et permissions d'accès aux ressources AWS. Permet d'appliquer le principe du moindre privilège.</dd>
-                <dt>Region</dt><dd>Zone géographique où AWS dispose de data centers. Ex: eu-west-1 (Irlande), eu-central-1 (Francfort). Chaque région est indépendante pour la résilience et la conformité des données.</dd>
-                <dt>Availability Zone</dt><dd>Zone de disponibilité — data center physiquement séparé à l'intérieur d'une région AWS. Chaque région en a minimum 3, pour garantir la haute disponibilité.</dd>
-                <dt>VPC</dt><dd>Virtual Private Cloud — réseau privé virtuel isolé dans AWS où tu déploies tes ressources. Permet de contrôler les adresses IP, sous-réseaux et règles de sécurité réseau.</dd>
-                <dt>Security Group</dt><dd>Pare-feu virtuel AWS qui contrôle le trafic entrant et sortant des instances EC2. Fonctionne comme une liste de règles autorisant ou bloquant des ports et protocoles.</dd>
-                <dt>Lambda</dt><dd>Service AWS de Functions as a Service (FaaS) — exécute du code sans gérer de serveur. Le code ne tourne que lors d'un déclenchement et la facturation est à la milliseconde.</dd>
-                <dt>RDS</dt><dd>Relational Database Service — service AWS de base de données managée (MySQL, PostgreSQL, SQL Server...). AWS gère les sauvegardes, mises à jour et haute disponibilité.</dd>
-                <dt>CloudWatch</dt><dd>Service de monitoring et logs AWS. Collecte les métriques des services AWS, génère des alertes et stocke les logs applicatifs.</dd>
-                <dt>CloudTrail</dt><dd>Service AWS qui enregistre toutes les actions effectuées sur le compte AWS (qui a fait quoi, quand). Essentiel pour l'audit de sécurité.</dd>
-                <dt>SQS</dt><dd>Simple Queue Service — service de file de messages AWS permettant à des applications de communiquer de manière asynchrone. Premier service AWS lancé publiquement en 2004.</dd>
-                <dt>Route 53</dt><dd>Service DNS managé d'AWS permettant de gérer les noms de domaine et router le trafic vers les ressources AWS ou externes.</dd>
-                <dt>Elastic Beanstalk</dt><dd>Service PaaS d'AWS qui déploie automatiquement une application (Node.js, Python, Java...) sans gérer l'infrastructure sous-jacente.</dd>
-                <dt>Pay-as-you-go</dt><dd>Modèle de facturation AWS où tu paies uniquement ce que tu consommes, sans engagement. Pas de serveur à acheter, pas de contrat minimum.</dd>
-                <dt>Free Tier</dt><dd>Niveau gratuit AWS offrant un accès limité à certains services pendant 12 mois (ou indéfiniment pour certains). Idéal pour apprendre et tester sans frais.</dd>
-                <dt>ARN</dt><dd>Amazon Resource Name — identifiant unique d'une ressource AWS. Format : arn:aws:service:region:account-id:resource. Utilisé dans les politiques IAM et configurations.</dd>
-                <dt>CLI AWS</dt><dd>Interface en ligne de commande pour interagir avec les services AWS depuis un terminal, sans passer par la console web.</dd>
-              </dl>
-            </div>
+        <details>
+          <summary><span>Amazon Web Services (AWS)</span></summary>
+          <div class="inner">
+            <dl class="gloss">
+              <dt>EC2</dt><dd>Elastic Compute Cloud : service AWS qui permet de louer des serveurs virtuels (instances) dans le cloud. C'est le service IaaS de base d'AWS.</dd>
+              <dt>S3</dt><dd>Simple Storage Service : service de stockage objet AWS permettant de stocker et récupérer n'importe quelle quantité de données. Très utilisé pour les sauvegardes, sites statiques et fichiers.</dd>
+              <dt>IAM (AWS)</dt><dd>Service AWS qui gère les utilisateurs, groupes et permissions d'accès aux ressources AWS. Permet d'appliquer le principe du moindre privilège.</dd>
+              <dt>Region</dt><dd>Zone géographique où AWS dispose de data centers. Ex : eu-west-1 (Irlande), eu-central-1 (Francfort). Chaque région est indépendante pour la résilience et la conformité des données.</dd>
+              <dt>Availability Zone</dt><dd>Zone de disponibilité : data center physiquement séparé à l'intérieur d'une région AWS. Chaque région en a minimum 3, pour garantir la haute disponibilité.</dd>
+              <dt>VPC</dt><dd>Virtual Private Cloud : réseau privé virtuel isolé dans AWS où tu déploies tes ressources. Permet de contrôler les adresses IP, sous-réseaux et règles de sécurité réseau.</dd>
+              <dt>Security Group</dt><dd>Pare-feu virtuel AWS qui contrôle le trafic entrant et sortant des instances EC2. Fonctionne comme une liste de règles autorisant des ports et protocoles.</dd>
+              <dt>Lambda</dt><dd>Service AWS de Functions as a Service (FaaS) : exécute du code sans gérer de serveur. Le code ne tourne que lors d'un déclenchement et la facturation est à la milliseconde.</dd>
+              <dt>RDS</dt><dd>Relational Database Service : service AWS de base de données managée (MySQL, PostgreSQL, SQL Server...). AWS gère les sauvegardes, mises à jour et haute disponibilité.</dd>
+              <dt>CloudWatch</dt><dd>Service de monitoring et logs AWS. Collecte les métriques des services AWS, génère des alertes et stocke les logs applicatifs.</dd>
+              <dt>CloudTrail</dt><dd>Service AWS qui enregistre toutes les actions effectuées sur le compte AWS (qui a fait quoi, quand). Essentiel pour l'audit de sécurité.</dd>
+              <dt>SQS</dt><dd>Simple Queue Service : service de file de messages AWS permettant à des applications de communiquer de manière asynchrone. Premier service AWS lancé publiquement en 2004.</dd>
+              <dt>Route 53</dt><dd>Service DNS managé d'AWS permettant de gérer les noms de domaine et router le trafic vers les ressources AWS ou externes.</dd>
+              <dt>Elastic Beanstalk</dt><dd>Service PaaS d'AWS qui déploie automatiquement une application (Node.js, Python, Java...) sans gérer l'infrastructure sous-jacente.</dd>
+              <dt>Pay-as-you-go</dt><dd>Modèle de facturation AWS où tu paies uniquement ce que tu consommes, sans engagement. Pas de serveur à acheter, pas de contrat minimum.</dd>
+              <dt>Free Tier</dt><dd>Niveau gratuit AWS offrant un accès limité à certains services. Idéal pour apprendre et tester sans frais.</dd>
+              <dt>ARN</dt><dd>Amazon Resource Name : identifiant unique d'une ressource AWS. Format : arn:aws:service:region:account-id:resource. Utilisé dans les politiques IAM et configurations.</dd>
+              <dt>CLI AWS</dt><dd>Interface en ligne de commande pour interagir avec les services AWS depuis un terminal, sans passer par la console web.</dd>
+            </dl>
           </div>
-        </div>
+        </details>
 
-        <!-- Linux & Scripting -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🐧 Linux &amp; Scripting
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <dl class="glossary-grid">
-                <dt>Linux</dt><dd>Système d'exploitation open-source basé sur le noyau Linux. Très utilisé pour les serveurs, l'infrastructure et le cloud. La majorité des serveurs web et conteneurs tournent sous Linux.</dd>
-                <dt>Ubuntu</dt><dd>Distribution Linux populaire basée sur Debian, très utilisée pour les serveurs. Utilisée ici pour les VMs Wazuh et certains conteneurs LXC du homelab.</dd>
-                <dt>Bash</dt><dd>Shell et langage de script standard sous Linux. Permet d'automatiser des tâches, gérer des fichiers et exécuter des commandes en séquence.</dd>
-                <dt>Systemd</dt><dd>Système d'initialisation et gestionnaire de services Linux. Permet de démarrer, arrêter et surveiller des services au boot. Utilisé ici pour créer le service wazuh-start.service.</dd>
-                <dt>Service systemd</dt><dd>Fichier de configuration (.service) qui définit comment un programme doit être lancé par systemd au démarrage du système, avec ses dépendances et son ordre de démarrage.</dd>
-                <dt>Terminal</dt><dd>Interface en ligne de commande permettant d'interagir avec le système d'exploitation via du texte. Indispensable pour administrer des serveurs Linux à distance.</dd>
-                <dt>Cron</dt><dd>Planificateur de tâches Linux qui exécute automatiquement des scripts ou commandes à des horaires définis. Équivalent Linux du Planificateur de tâches Windows.</dd>
-                <dt>Package</dt><dd>Logiciel précompilé installable via un gestionnaire de paquets (apt, yum...). Ex: sudo apt install nginx installe le serveur web Nginx.</dd>
-                <dt>apt</dt><dd>Advanced Package Tool — gestionnaire de paquets des distributions Debian/Ubuntu. Permet d'installer, mettre à jour et supprimer des logiciels facilement.</dd>
-                <dt>Root</dt><dd>Compte super-administrateur sous Linux avec tous les droits sur le système. Équivalent de l'administrateur sous Windows. À utiliser avec précaution.</dd>
-                <dt>sudo</dt><dd>Commande Linux permettant d'exécuter une commande avec les droits root sans se connecter en tant que root. Permet de tracer qui a fait quoi.</dd>
-                <dt>Script</dt><dd>Fichier texte contenant une série de commandes exécutées automatiquement. En Bash sous Linux ou en PowerShell sous Windows pour automatiser des tâches répétitives.</dd>
-                <dt>Log</dt><dd>Fichier qui enregistre chronologiquement les événements d'un système ou application. Indispensable pour diagnostiquer des problèmes et surveiller la sécurité.</dd>
-                <dt>grep</dt><dd>Commande Linux pour rechercher du texte dans des fichiers ou la sortie d'une commande. Très utilisée pour filtrer des logs. Ex: cat syslog | grep error.</dd>
-                <dt>Pipe</dt><dd>Opérateur | qui redirige la sortie d'une commande vers l'entrée d'une autre. Permet de chaîner des commandes. Ex: cat fichier.log | grep error | wc -l.</dd>
-              </dl>
-            </div>
+        <details>
+          <summary><span>Linux &amp; scripting</span></summary>
+          <div class="inner">
+            <dl class="gloss">
+              <dt>Linux</dt><dd>Système d'exploitation open-source basé sur le noyau Linux. Très utilisé pour les serveurs, l'infrastructure et le cloud.</dd>
+              <dt>Ubuntu</dt><dd>Distribution Linux populaire basée sur Debian, très utilisée pour les serveurs. Utilisée ici pour la VM Wazuh et certains conteneurs LXC du homelab.</dd>
+              <dt>Bash</dt><dd>Shell et langage de script standard sous Linux. Permet d'automatiser des tâches, gérer des fichiers et exécuter des commandes en séquence.</dd>
+              <dt>Systemd</dt><dd>Système d'initialisation et gestionnaire de services Linux. Permet de démarrer, arrêter et surveiller des services au boot. Utilisé ici pour créer le service wazuh-start.service.</dd>
+              <dt>Service systemd</dt><dd>Fichier de configuration (.service) qui définit comment un programme doit être lancé par systemd au démarrage du système, avec ses dépendances et son ordre de démarrage.</dd>
+              <dt>Terminal</dt><dd>Interface en ligne de commande permettant d'interagir avec le système d'exploitation via du texte. Indispensable pour administrer des serveurs Linux à distance.</dd>
+              <dt>Cron</dt><dd>Planificateur de tâches Linux qui exécute automatiquement des scripts ou commandes à des horaires définis. Équivalent Linux du Planificateur de tâches Windows.</dd>
+              <dt>Package</dt><dd>Logiciel précompilé installable via un gestionnaire de paquets (apt, yum...). Ex : sudo apt install nginx installe le serveur web Nginx.</dd>
+              <dt>apt</dt><dd>Advanced Package Tool : gestionnaire de paquets des distributions Debian/Ubuntu. Permet d'installer, mettre à jour et supprimer des logiciels facilement.</dd>
+              <dt>Root</dt><dd>Compte super-administrateur sous Linux avec tous les droits sur le système. Équivalent de l'administrateur sous Windows. À utiliser avec précaution.</dd>
+              <dt>sudo</dt><dd>Commande Linux permettant d'exécuter une commande avec les droits root sans se connecter en tant que root. Permet de tracer qui a fait quoi.</dd>
+              <dt>Script</dt><dd>Fichier texte contenant une série de commandes exécutées automatiquement. En Bash sous Linux ou en PowerShell sous Windows pour automatiser des tâches répétitives.</dd>
+              <dt>Log</dt><dd>Fichier qui enregistre chronologiquement les événements d'un système ou application. Indispensable pour diagnostiquer des problèmes et surveiller la sécurité.</dd>
+              <dt>grep</dt><dd>Commande Linux pour rechercher du texte dans des fichiers ou la sortie d'une commande. Très utilisée pour filtrer des logs. Ex : cat syslog | grep error.</dd>
+              <dt>Pipe</dt><dd>Opérateur | qui redirige la sortie d'une commande vers l'entrée d'une autre. Permet de chaîner des commandes. Ex : cat fichier.log | grep error | wc -l.</dd>
+            </dl>
           </div>
-        </div>
+        </details>
 
-        <!-- Automatisation & DevOps -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            ⚙️ Automatisation &amp; DevOps
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <dl class="glossary-grid">
-                <dt>Infrastructure as Code (IaC)</dt><dd>Décrire ses serveurs, réseaux et services dans des fichiers de code plutôt que les configurer à la main. L'infrastructure devient reproductible et versionnée.</dd>
-                <dt>Terraform</dt><dd>Outil d'IaC qui crée et modifie l'infrastructure (conteneurs, réseaux, services cloud) à partir de fichiers de configuration. Il affiche un plan des changements avant de les appliquer.</dd>
-                <dt>Ansible</dt><dd>Outil qui configure des machines déjà créées (installer des logiciels, copier des fichiers, démarrer des services) en se connectant en SSH, sans agent à installer.</dd>
-                <dt>Playbook</dt><dd>Fichier Ansible (YAML) qui décrit, étape par étape, l'état voulu d'une ou plusieurs machines.</dd>
-                <dt>Idempotence</dt><dd>Propriété d'une action qu'on peut répéter sans changer le résultat. Ex : relancer un playbook ne réinstalle pas ce qui est déjà en place ; traiter deux fois la même demande ne crée pas deux comptes.</dd>
-                <dt>Coffre-fort à secrets</dt><dd>Service qui garde les mots de passe, clés et certificats hors du code, et ne les donne qu'aux applications autorisées. Ex : OpenBao, HashiCorp Vault, AWS Secrets Manager.</dd>
-                <dt>File d'attente (queue)</dt><dd>Boîte aux lettres entre deux programmes : l'un dépose des messages, l'autre vient les chercher quand il est disponible. Rien ne se perd si le destinataire est éteint. Ex : Amazon SQS.</dd>
-                <dt>File d'erreurs (DLQ)</dt><dd>Dead-Letter Queue — file où sont mis de côté les messages qui ont échoué trop souvent, pour être examinés au lieu de bloquer les autres.</dd>
-                <dt>Signature numérique</dt><dd>Cachet électronique : l'expéditeur signe avec sa clé privée, le destinataire vérifie avec la clé publique. Prouve l'origine du message et qu'il n'a pas été modifié.</dd>
-                <dt>Intégration continue (CI)</dt><dd>Lancement automatique des tests à chaque modification du code, pour détecter tout de suite ce qui casse. Ex : GitHub Actions.</dd>
-                <dt>Tests automatiques</dt><dd>Petits programmes qui vérifient que le code se comporte comme prévu. Ex : Pester pour PowerShell, pytest pour Python.</dd>
-              </dl>
-            </div>
+        <details>
+          <summary><span>Automatisation &amp; DevOps</span></summary>
+          <div class="inner">
+            <dl class="gloss">
+              <dt>Infrastructure as Code (IaC)</dt><dd>Décrire ses serveurs, réseaux et services dans des fichiers de code plutôt que les configurer à la main. L'infrastructure devient reproductible et versionnée.</dd>
+              <dt>Terraform</dt><dd>Outil d'IaC qui crée et modifie l'infrastructure (conteneurs, réseaux, services cloud) à partir de fichiers de configuration. Il affiche un plan des changements avant de les appliquer.</dd>
+              <dt>Ansible</dt><dd>Outil qui configure des machines déjà créées (installer des logiciels, copier des fichiers, démarrer des services) en se connectant en SSH, sans agent à installer.</dd>
+              <dt>Playbook</dt><dd>Fichier Ansible (YAML) qui décrit, étape par étape, l'état voulu d'une ou plusieurs machines.</dd>
+              <dt>Idempotence</dt><dd>Propriété d'une action qu'on peut répéter sans changer le résultat. Ex : relancer un playbook ne réinstalle pas ce qui est déjà en place ; traiter deux fois la même demande ne crée pas deux comptes.</dd>
+              <dt>Coffre-fort à secrets</dt><dd>Service qui garde les mots de passe, clés et certificats hors du code, et ne les donne qu'aux applications autorisées. Ex : OpenBao, HashiCorp Vault, AWS Secrets Manager.</dd>
+              <dt>File d'attente (queue)</dt><dd>Boîte aux lettres entre deux programmes : l'un dépose des messages, l'autre vient les chercher quand il est disponible. Rien ne se perd si le destinataire est éteint. Ex : Amazon SQS.</dd>
+              <dt>File d'erreurs (DLQ)</dt><dd>Dead-Letter Queue : file où sont mis de côté les messages qui ont échoué trop souvent, pour être examinés au lieu de bloquer les autres.</dd>
+              <dt>Signature numérique</dt><dd>Cachet électronique : l'expéditeur signe avec sa clé privée, le destinataire vérifie avec la clé publique. Prouve l'origine du message et qu'il n'a pas été modifié.</dd>
+              <dt>Intégration continue (CI)</dt><dd>Lancement automatique des tests à chaque modification du code, pour détecter tout de suite ce qui casse. Ex : GitHub Actions.</dd>
+              <dt>Tests automatiques</dt><dd>Petits programmes qui vérifient que le code se comporte comme prévu. Ex : Pester pour PowerShell, pytest pour Python.</dd>
+            </dl>
           </div>
-        </div>
+        </details>
 
-        <!-- Domotique -->
-        <div class="accordion-item">
-          <button class="accordion-btn" onclick="toggleAccordion(this)">
-            🏠 Domotique
-            <span>▾</span>
-          </button>
-          <div class="accordion-content">
-            <div class="accordion-inner">
-              <dl class="glossary-grid">
-                <dt>Home Assistant</dt><dd>Plateforme domotique open-source qui centralise et automatise les équipements connectés de la maison. Tourne ici sur un Raspberry Pi.</dd>
-                <dt>Raspberry Pi</dt><dd>Nano-ordinateur low-cost et basse consommation, très utilisé pour les projets DIY, la domotique et l'apprentissage. Idéal pour faire tourner Home Assistant en permanence.</dd>
-                <dt>Intégration</dt><dd>Dans Home Assistant, module qui connecte un appareil ou service externe (Philips Hue, Spotify, météo...) pour le contrôler depuis l'interface.</dd>
-                <dt>Automation</dt><dd>Règle dans Home Assistant qui déclenche automatiquement une action quand une condition est remplie. Ex: allumer les lumières quand le soleil se couche.</dd>
-                <dt>Dashboard</dt><dd>Interface visuelle personnalisable dans Home Assistant qui affiche l'état des équipements et permet de les contrôler.</dd>
-                <dt>HACS</dt><dd>Home Assistant Community Store — gestionnaire de plugins communautaires pour Home Assistant. Permet d'installer des thèmes, cartes et intégrations non officielles comme Mushroom Cards.</dd>
-                <dt>Mushroom Cards</dt><dd>Collection de cartes UI modernes et épurées pour le dashboard Home Assistant, installables via HACS.</dd>
-                <dt>IoT</dt><dd>Internet of Things (Internet des Objets) — ensemble des appareils physiques connectés à Internet qui collectent et échangent des données. Ex: ampoules connectées, capteurs de température.</dd>
-                <dt>Uptime Kuma</dt><dd>Outil de monitoring open-source auto-hébergé qui surveille la disponibilité des services et envoie des alertes en cas de panne.</dd>
-              </dl>
-            </div>
+        <details>
+          <summary><span>Domotique</span></summary>
+          <div class="inner">
+            <dl class="gloss">
+              <dt>Home Assistant</dt><dd>Plateforme domotique open-source qui centralise et automatise les équipements connectés de la maison. A tourné ici sur un Raspberry Pi, avant d'être retirée en novembre 2026.</dd>
+              <dt>Raspberry Pi</dt><dd>Nano-ordinateur low-cost et basse consommation, très utilisé pour les projets DIY, la domotique et l'apprentissage.</dd>
+              <dt>Intégration</dt><dd>Dans Home Assistant, module qui connecte un appareil ou service externe (Philips Hue, Spotify, météo...) pour le contrôler depuis l'interface.</dd>
+              <dt>Automation</dt><dd>Règle dans Home Assistant qui déclenche automatiquement une action quand une condition est remplie. Ex : allumer les lumières quand le soleil se couche.</dd>
+              <dt>Dashboard</dt><dd>Interface visuelle personnalisable dans Home Assistant qui affiche l'état des équipements et permet de les contrôler.</dd>
+              <dt>HACS</dt><dd>Home Assistant Community Store : gestionnaire de plugins communautaires pour Home Assistant. Permet d'installer des thèmes, cartes et intégrations non officielles comme Mushroom Cards.</dd>
+              <dt>Mushroom Cards</dt><dd>Collection de cartes UI modernes et épurées pour le dashboard Home Assistant, installables via HACS.</dd>
+              <dt>IoT</dt><dd>Internet of Things (Internet des Objets) : ensemble des appareils physiques connectés à Internet qui collectent et échangent des données. Ex : ampoules connectées, capteurs de température.</dd>
+              <dt>Uptime Kuma</dt><dd>Outil de monitoring open-source auto-hébergé qui surveille la disponibilité des services et envoie des alertes en cas de panne.</dd>
+            </dl>
           </div>
-        </div>
+        </details>
 
       </div>
     </section>
 
     <!-- CONTACT -->
-    <section id="contact">
-      <h3>Contact</h3>
-      <p class="section-desc">Pour toute question ou échange autour de l'infrastructure IT, du support ou de mes projets, n'hésitez pas à me contacter via ce formulaire.</p>
-      <form action="https://formspree.io/f/xnjypwba" method="POST"
-            style="margin-top:1.2rem; display:flex; flex-direction:column; gap:0.8rem; max-width:520px;">
-        <div style="display:flex; flex-direction:column; gap:0.3rem;">
-          <label style="font-size:0.85rem; font-weight:600; color:#374151;">Nom</label>
-          <input type="text" name="name" required placeholder="Votre nom"
-                 style="padding:0.6rem 0.9rem; border-radius:8px; border:1px solid rgba(148,163,184,0.5); font-family:inherit; font-size:0.9rem; outline:none; background:#fff;">
+    <section class="block" id="contact">
+      <div class="contact">
+        <div>
+          <h2>Contact</h2>
+          <p class="desc">Une question sur l'infrastructure IT, le support ou un de mes projets ? Écrivez-moi via ce formulaire, ou retrouvez-moi sur <a href="https://www.linkedin.com/in/sandrine-defontaine-5226423a4" target="_blank" rel="noopener">LinkedIn</a>.</p>
         </div>
-        <div style="display:flex; flex-direction:column; gap:0.3rem;">
-          <label style="font-size:0.85rem; font-weight:600; color:#374151;">Email</label>
-          <input type="email" name="email" required placeholder="votre@email.com"
-                 style="padding:0.6rem 0.9rem; border-radius:8px; border:1px solid rgba(148,163,184,0.5); font-family:inherit; font-size:0.9rem; outline:none; background:#fff;">
-        </div>
-        <div style="display:flex; flex-direction:column; gap:0.3rem;">
-          <label style="font-size:0.85rem; font-weight:600; color:#374151;">Message</label>
-          <textarea name="message" required placeholder="Votre message..." rows="5"
-                    style="padding:0.6rem 0.9rem; border-radius:8px; border:1px solid rgba(148,163,184,0.5); font-family:inherit; font-size:0.9rem; outline:none; background:#fff; resize:vertical;"></textarea>
-        </div>
-        <button type="submit"
-                style="padding:0.7rem 1.4rem; border-radius:999px; border:none; cursor:pointer; background:var(--primary); color:#fff; font-family:inherit; font-size:0.9rem; font-weight:600; letter-spacing:0.03em; align-self:flex-start; box-shadow:0 10px 25px rgba(37,99,235,0.35); transition:background 0.2s ease;">
-          Envoyer le message ✉️
-        </button>
-      </form>
+        <form action="https://formspree.io/f/xnjypwba" method="POST">
+          <label>Nom
+            <input type="text" name="name" required autocomplete="name">
+          </label>
+          <label>Email
+            <input type="email" name="email" required autocomplete="email">
+          </label>
+          <label>Message
+            <textarea name="message" required rows="5"></textarea>
+          </label>
+          <button type="submit">Envoyer le message</button>
+        </form>
+      </div>
     </section>
 
   </main>
 
   <footer>
-    &copy; 2026 sandrined – hébergé sur GitHub Pages · Soutenir le projet
+    <span>&copy; 2026 Sandrine Defontaine, sandrinede.com. Hébergé sur GitHub Pages.</span>
+    <span class="analytics-note">Visites mesurées avec Google Analytics.</span>
     <form action="https://www.paypal.com/donate" method="post" target="_blank">
       <input type="hidden" name="hosted_button_id" value="RNJYHKTRS4LME" />
-      <input type="image" src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif" border="0" name="submit" title="PayPal - The safer, easier way to pay online!" alt="Donate with PayPal button" />
-      <img alt="" border="0" src="https://www.paypal.com/en_BE/i/scr/pixel.gif" width="1" height="1" />
+      <input type="image" src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif" name="submit" title="Soutenir le projet avec PayPal" alt="Soutenir le projet avec PayPal" />
     </form>
   </footer>
 
   <script>
-    document.querySelectorAll('a[href^="#"]').forEach(function(link) {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-        var target = document.getElementById(this.getAttribute('href').substring(1));
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Menu mobile
+    var menuBtn = document.querySelector('.menu-btn');
+    var nav = document.getElementById('topnav');
+    menuBtn.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open);
+    });
+    nav.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        nav.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
       });
     });
-
-    function toggleAccordion(btn) {
-      var content = btn.nextElementSibling;
-      var arrow = btn.querySelector('span');
-      var isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
-      if (isOpen) {
-        content.style.maxHeight = '0';
-        arrow.style.transform = 'rotate(0deg)';
-      } else {
-        content.style.maxHeight = content.scrollHeight + 'px';
-        arrow.style.transform = 'rotate(-180deg)';
-      }
-    }
   </script>
-
-  <div class="analytics-badge">Visites suivies avec Google Analytics</div>
 
 </body>
 </html>
