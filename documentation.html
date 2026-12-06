@@ -364,6 +364,11 @@
             <li><a href="#aws-ha">Haute disponibilité AWS</a></li>
           </ul>
         </li>
+        <li><span class="folder">~/writeups</span>
+          <ul>
+            <li><a href="#writeup-nebula">CTF AWS NEBULA</a></li>
+          </ul>
+        </li>
         <li><span class="folder">~/archives</span>
           <ul>
             <li><a href="#guacamole">Apache Guacamole</a></li>
@@ -502,7 +507,7 @@
               <h3>Haute disponibilité sur AWS : ALB et Auto Scaling</h3>
               <p>CTF de spécialisation cloud en 8 missions : construire, casser, réparer, mettre à jour puis nettoyer une infrastructure AWS, en prouvant chaque étape par des mesures.</p>
               <span class="stack">AWS EC2, EBS, ALB, Auto Scaling, AWS CLI, PowerShell</span>
-              <div class="links"><a href="#aws-ha">Documentation</a></div>
+              <div class="links"><a href="#aws-ha">Documentation</a><a href="#writeup-nebula">Write-up</a></div>
             </div>
           </li>
           <li>
@@ -1089,8 +1094,86 @@ aws ec2 describe-security-groups --group-ids sg-0123456789abcdef0</code></pre>
           <li>Pendant le nettoyage, le tag <code>Owner</code> attrapait aussi des ressources d'autres labos : périmètre resserré avec un second tag et vérification par ID.</li>
         </ul>
         <h3>Ce que j'en retiens</h3>
-        <p>« L'instance tourne » ne veut pas dire « le service fonctionne ». On mesure ce que vit l'utilisateur, on garde un inventaire par ID du début à la fin, et on termine un labo en prouvant qu'il ne reste rien. Les procédures réutilisables sont dans les guides : <a href="#guide-imdsv2">IMDSv2</a>, <a href="#guide-sonde">sonde de disponibilité</a>, <a href="#guide-refresh">Instance Refresh</a> et <a href="#guide-nettoyage-aws">nettoyage d'un labo</a>.</p>
+        <p>« L'instance tourne » ne veut pas dire « le service fonctionne ». On mesure ce que vit l'utilisateur, on garde un inventaire par ID du début à la fin, et on termine un labo en prouvant qu'il ne reste rien. Les procédures réutilisables sont dans les guides : <a href="#guide-imdsv2">IMDSv2</a>, <a href="#guide-sonde">sonde de disponibilité</a>, <a href="#guide-refresh">Instance Refresh</a> et <a href="#guide-nettoyage-aws">nettoyage d'un labo</a>. Le déroulé complet, mission par mission, est dans le <a href="#writeup-nebula">write-up</a>.</p>
         <ul class="tags"><li>AWS EC2</li><li>EBS</li><li>AMI</li><li>Launch Template</li><li>ALB</li><li>Auto Scaling</li><li>AWS CLI</li><li>PowerShell</li><li>NGINX</li></ul>
+      </article>
+
+      <!-- WRITE-UP : CTF NEBULA -->
+      <article class="doc" id="writeup-nebula">
+        <p class="crumb">~/writeups/ctf-aws-nebula</p>
+        <h2>Write-up : CTF AWS « NEBULA » en 8 missions</h2>
+        <div class="meta"><span class="status done">Terminé</span><span>Décembre 2026</span><span>AWS, région eu-south-1</span></div>
+        <p>Ce write-up raconte ma démarche, mes erreurs et mes résultats. Il ne contient ni l'énoncé, ni les réponses attendues, ni les identifiants de mon compte. Les règles du jeu : un seul utilisateur IAM et une seule région, ne jamais contourner un refus d'accès, ne jamais toucher aux ressources partagées ou à celles des autres, rien d'ouvert à tout Internet, tout taguer, et prouver chaque étape par des captures et des mesures.</p>
+
+        <h3>01 · La première station</h3>
+        <ul>
+          <li><strong>Objectif :</strong> lancer une instance modeste et sécurisée, et justifier ses choix (type, zone).</li>
+          <li><strong>Démarche :</strong> t3.micro sous Amazon Linux 2023, IMDSv2 obligatoire avec une limite de sauts à 1, disque gp3 chiffré supprimé avec l'instance, SSH et HTTP ouverts à ma seule adresse /32, tags sur chaque ressource.</li>
+          <li><strong>Ce qui a coincé :</strong> la lecture d'un quota a été refusée par IAM. Je l'ai signalée dans le rapport sans chercher à la contourner. Retenu : <em>AccessDenied</em> vient des droits, un <em>timeout</em> vient plutôt du pare-feu.</li>
+          <li><strong>Retour du formateur :</strong> relever les IDs de <em>toutes</em> les ressources (y compris les interfaces réseau) et vérifier les tags après chaque création. Je l'ai appliqué dans toutes les missions suivantes.</li>
+        </ul>
+
+        <h3>02 · Le service et sa première panne</h3>
+        <ul>
+          <li><strong>Objectif :</strong> une page web qui affiche la vraie identité de la machine, une URL de santé, puis une panne mesurée.</li>
+          <li><strong>Démarche :</strong> NGINX, un service systemd <em>oneshot</em> qui lit l'identité via IMDSv2 à chaque démarrage et écrit la page et un JSON, une route <code>/healthz</code> qui répond 200. Une sonde PowerShell horodatée pendant l'arrêt de NGINX.</li>
+          <li><strong>Ce qui a coincé :</strong> le rapport a été renvoyé, car l'audit automatique passait par SSM et l'instance n'avait pas de rôle IAM. J'ai associé un profil d'instance, puis refait l'incident en lançant la sonde <em>avant</em> la panne. Validé au deuxième passage.</li>
+        </ul>
+
+        <h3>03 · Les données</h3>
+        <ul>
+          <li><strong>Objectif :</strong> un disque de données, une sauvegarde, une restauration et un agrandissement, sans rien perdre.</li>
+          <li><strong>Démarche :</strong> volume EBS dans la même zone, XFS monté par UUID avec <code>nofail</code>. Empreinte sha256 du fichier (H0), <code>xfs_freeze</code>, snapshot, puis modification (H1). Restauration montée en lecture seule avec <code>nouuid</code>, sans <code>mkfs</code> : on retrouve H0. Agrandissement du disque, puis <code>xfs_growfs</code>.</li>
+          <li><strong>À retenir :</strong> <code>lsblk</code> montrait la nouvelle taille du disque, <code>df</code> l'ancienne taille du système de fichiers, tant que <code>xfs_growfs</code> n'était pas lancé.</li>
+        </ul>
+
+        <h3>04 · L'image et la recette</h3>
+        <ul>
+          <li><strong>Objectif :</strong> transformer la station en modèle réutilisable.</li>
+          <li><strong>Démarche :</strong> démontage du disque de données, recherche de secrets, nettoyage, AMI avec redémarrage et disque système seul. Launch Template v1 écrit dans un fichier JSON (IMDSv2, rôle, tags sur l'instance, le disque et l'interface réseau). Lancement d'un clone pour prouver que l'identité se régénère.</li>
+          <li><strong>Ce qui a coincé :</strong> la commande d'attente de l'AMI rendait la main trop tôt, je l'ai remplacée par une boucle de vérification. Le clone affichait l'historique de connexion du modèle : corrigé avant la deuxième image.</li>
+        </ul>
+
+        <h3>05 · Deux zones derrière un load balancer</h3>
+        <ul>
+          <li><strong>Objectif :</strong> un point d'entrée unique et une flotte gérée sur deux zones.</li>
+          <li><strong>Démarche :</strong> Application Load Balancer sur deux subnets publics, target group avec contrôle <code>/healthz</code>, stickiness désactivée. Auto Scaling Group 2/2/3 avec contrôle de santé ELB et délai de grâce. Les serveurs n'acceptent le HTTP que depuis le Security Group du load balancer.</li>
+          <li><strong>Résultat :</strong> 40 requêtes, 40 réponses 200, alternance stricte entre les deux zones. Accès direct aux serveurs : bloqué.</li>
+          <li><strong>Ce qui a coincé :</strong> des variables PowerShell vides dans un nouvel onglet. Depuis, une ligne de contrôle des variables précède chaque bloc de commandes.</li>
+        </ul>
+
+        <h3>06 · La panne qui se répare seule</h3>
+        <ul>
+          <li><strong>Objectif :</strong> provoquer une panne applicative réaliste et mesurer l'autoréparation, sans terminer la machine soi-même.</li>
+          <li><strong>Démarche :</strong> avec l'accord du formateur, arrêt de NGINX sur un seul serveur (ID vérifié via IMDSv2), sonde et journal AWS en parallèle.</li>
+          <li><strong>Résultat :</strong> 6 échecs côté client sur environ 18 secondes (des 502 renvoyés par le load balancer), service rétabli en environ 21 secondes, nouveau serveur en service après environ 2 minutes. Le load balancer a réagi en environ 20 secondes, l'Auto Scaling Group environ 65 secondes plus tard.</li>
+          <li><strong>Honnêteté :</strong> la sonde montrait aussi quelques erreurs avant la panne. Je les ai séparées de l'incident au lieu de tout lui attribuer.</li>
+        </ul>
+
+        <h3>07 · Faire grandir, puis renouveler la flotte</h3>
+        <ul>
+          <li><strong>Objectif :</strong> changer la capacité à la main, puis passer toute la flotte en version 2 sans coupure.</li>
+          <li><strong>Démarche :</strong> capacité 2 → 3 → 2 (l'Auto Scaling Group a retiré une instance de la zone qui en avait deux). Modèle passé en R2, nouvelle AMI nettoyée, Launch Template v2 créé à partir de la v1 en ne changeant que l'image, groupe pointé sur la version 2, puis Instance Refresh à 100 % minimum et 150 % maximum.</li>
+          <li><strong>Résultat :</strong> 286 requêtes mesurées pendant la mise à jour, aucune erreur. Un SSH sur un nouveau serveur ne montre aucune trace de connexion héritée.</li>
+          <li><strong>Ce qui a coincé :</strong> mon adresse IP publique avait changé pendant la nuit. J'ai modifié les règles /32 existantes au lieu d'élargir l'accès.</li>
+        </ul>
+
+        <h3>08 · Tout supprimer et le prouver</h3>
+        <ul>
+          <li><strong>Objectif :</strong> ne laisser aucune ressource orpheline, sans toucher au réseau partagé ni au travail des autres.</li>
+          <li><strong>Démarche :</strong> inventaire en lecture seule, groupe d'autoscaling mis à zéro avant tout, puis suppression dans l'ordre des dépendances : load balancer, target group, modèle de lancement, instances, disques, images, snapshots, Security Groups. Audit final ID par ID.</li>
+          <li><strong>Ce que l'audit a montré :</strong> le filtre par propriétaire attrapait aussi des ressources d'autres labos ; l'API de tags ne listait pas le groupe d'autoscaling, et listait encore des ressources déjà supprimées. Le dé-enregistrement des images laissait leurs snapshots en place.</li>
+          <li><strong>Résultat :</strong> plus rien du labo, réseau partagé intact. Coût total estimé : environ 5 dollars, dont la plus grande part pendant deux nuits où l'infrastructure est restée allumée.</li>
+        </ul>
+
+        <h3>Ce que je referais autrement</h3>
+        <ul>
+          <li>Vérifier mon adresse IP publique au début de chaque séance.</li>
+          <li>Un onglet de terminal par rôle (poste, serveur, sonde), et des blocs de commandes qui ne dépendent pas de variables d'une autre session.</li>
+          <li>Lancer la sonde avant toute action, pour avoir une référence.</li>
+          <li>Éteindre ce qui coûte à l'heure (load balancer, instances) dès que la séance est finie, quitte à le relancer le lendemain.</li>
+        </ul>
+        <ul class="tags"><li>Write-up</li><li>AWS</li><li>EC2</li><li>EBS</li><li>ALB</li><li>Auto Scaling</li><li>PowerShell</li></ul>
       </article>
 
       <!-- ARCHIVES : GUACAMOLE -->
