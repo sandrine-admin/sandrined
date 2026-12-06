@@ -21,7 +21,7 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
       - name: Lancer le vérificateur
-        run: python3 scripts/verifier_site.py index.html documentation.html projets/*.html
+        run: python3 scripts/verifier_site.py 404.html index.html documentation.html projets/*.html
 
   liens-externes:
     name: Vérifier les liens externes (informatif)
