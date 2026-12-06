@@ -348,6 +348,10 @@
             <li><a href="#guide-graph">Microsoft Graph en PowerShell</a></li>
             <li><a href="#guide-tunnel">Cloudflare Tunnel</a></li>
             <li><a href="#guide-backup">Sauvegarde Proxmox sur NAS</a></li>
+            <li><a href="#guide-imdsv2">IMDSv2 sur EC2</a></li>
+            <li><a href="#guide-sonde">Sonde de disponibilité</a></li>
+            <li><a href="#guide-refresh">Instance Refresh sans coupure</a></li>
+            <li><a href="#guide-nettoyage-aws">Nettoyer un labo AWS</a></li>
           </ul>
         </li>
         <li><span class="folder">~/notes</span>
@@ -357,6 +361,7 @@
             <li><a href="#iac">Infrastructure as Code</a></li>
             <li><a href="#wazuh">Wazuh SIEM</a></li>
             <li><a href="#cloudflare">Cloudflare Tunnel</a></li>
+            <li><a href="#aws-ha">Haute disponibilité AWS</a></li>
           </ul>
         </li>
         <li><span class="folder">~/archives</span>
@@ -492,6 +497,15 @@
             </div>
           </li>
           <li>
+            <span class="status done">Terminé</span>
+            <div>
+              <h3>Haute disponibilité sur AWS : ALB et Auto Scaling</h3>
+              <p>CTF de spécialisation cloud en 8 missions : construire, casser, réparer, mettre à jour puis nettoyer une infrastructure AWS, en prouvant chaque étape par des mesures.</p>
+              <span class="stack">AWS EC2, EBS, ALB, Auto Scaling, AWS CLI, PowerShell</span>
+              <div class="links"><a href="#aws-ha">Documentation</a></div>
+            </div>
+          </li>
+          <li>
             <span class="status on">Actif</span>
             <div>
               <h3>Ce site</h3>
@@ -538,6 +552,10 @@
           <li><a href="#guide-graph"><b>Se connecter à Microsoft Graph en PowerShell</b><span>Entra ID, Microsoft Graph</span></a></li>
           <li><a href="#guide-tunnel"><b>Publier un service local avec Cloudflare Tunnel</b><span>Réseau, Cloudflare</span></a></li>
           <li><a href="#guide-backup"><b>Sauvegarder Proxmox sur un NAS Synology</b><span>Proxmox VE, NFS</span></a></li>
+          <li><a href="#guide-imdsv2"><b>Imposer IMDSv2 sur une instance EC2</b><span>AWS, sécurité</span></a></li>
+          <li><a href="#guide-sonde"><b>Mesurer la disponibilité d'un site avec une sonde PowerShell</b><span>PowerShell, supervision</span></a></li>
+          <li><a href="#guide-refresh"><b>Mettre à jour un Auto Scaling Group sans coupure</b><span>AWS, Auto Scaling</span></a></li>
+          <li><a href="#guide-nettoyage-aws"><b>Nettoyer un labo AWS sans rien oublier</b><span>AWS, coûts</span></a></li>
         </ul>
       </section>
 
@@ -716,6 +734,195 @@ Get-MgUser -Top 5 | Select-Object DisplayName, UserPrincipalName</code></pre>
         </ul>
       </article>
 
+      <article class="doc guide" id="guide-imdsv2">
+        <p class="crumb">~/guides/aws-imdsv2</p>
+        <h2>Imposer IMDSv2 sur une instance EC2</h2>
+        <div class="meta"><span>AWS</span><span>Sécurité</span><span>Niveau : débutant</span></div>
+        <p>Chaque instance EC2 peut lire ses propres informations (ID, zone, adresse IP…) sur un service interne, l'IMDS, à l'adresse <code>169.254.169.254</code>. Avec <strong>IMDSv2</strong>, il faut d'abord demander un jeton de session (requête <code>PUT</code>), puis le joindre à chaque lecture. Une attaque de type SSRF, qui pousse un serveur web à faire une simple requête <code>GET</code>, ne peut généralement pas obtenir ce jeton.</p>
+        <h3>Prérequis</h3>
+        <ul>
+          <li>AWS CLI v2 configurée, avec les droits <code>ec2:RunInstances</code> ou <code>ec2:ModifyInstanceMetadataOptions</code></li>
+          <li>Des scripts et SDK récents sur l'instance (les très anciens ne savent lire que l'IMDSv1)</li>
+        </ul>
+        <h3>Étapes</h3>
+        <ol class="steps">
+          <li>
+            <p>Au lancement d'une nouvelle instance, imposez le jeton et limitez le nombre de sauts réseau à 1 :</p>
+<pre><code>aws ec2 run-instances ... `
+  --metadata-options "HttpTokens=required,HttpPutResponseHopLimit=1,HttpEndpoint=enabled"</code></pre>
+          </li>
+          <li>
+            <p>Sur une instance existante, la modification se fait à chaud, sans redémarrage. Remplacez l'ID par le vôtre :</p>
+<pre><code>aws ec2 modify-instance-metadata-options --instance-id i-0123456789abcdef0 `
+  --http-tokens required --http-put-response-hop-limit 1 --http-endpoint enabled</code></pre>
+          </li>
+          <li><p>Pour un parc d'instances, mettez les mêmes options dans le <em>Launch Template</em> : toutes les instances lancées avec lui en hériteront.</p></li>
+        </ol>
+        <h3>Vérifier</h3>
+        <p>Depuis votre poste :</p>
+<pre><code>aws ec2 describe-instances --instance-ids i-0123456789abcdef0 `
+  --query "Reservations[0].Instances[0].MetadataOptions"</code></pre>
+        <p>Puis sur l'instance : sans jeton, la réponse doit être <code>401</code> ; avec jeton, vous obtenez l'ID.</p>
+<pre><code>curl -s -o /dev/null -w "%{http_code}\n" http://169.254.169.254/latest/meta-data/instance-id
+TOKEN=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60")
+curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id</code></pre>
+        <h3>Pièges à éviter</h3>
+        <ul>
+          <li>Avec une limite de sauts à 1, un conteneur Docker en réseau <em>bridge</em> ne peut plus obtenir le jeton. S'il en a besoin, passez la limite à 2, en connaissance de cause.</li>
+          <li>Ne lancez pas d'image ou de script qui écrit l'identité de la machine en dur : lisez-la via IMDSv2 au démarrage, sinon tous les clones afficheront la même.</li>
+          <li>Le jeton est valable au maximum 6 heures : gardez-le en mémoire, ne l'écrivez jamais dans un fichier.</li>
+        </ul>
+      </article>
+
+      <article class="doc guide" id="guide-sonde">
+        <p class="crumb">~/guides/sonde-disponibilite</p>
+        <h2>Mesurer la disponibilité d'un site avec une sonde PowerShell</h2>
+        <div class="meta"><span>PowerShell</span><span>Supervision</span><span>Niveau : débutant</span></div>
+        <p>Un statut « healthy » dans une console ne dit pas ce que l'utilisateur a réellement vécu. Une petite sonde qui interroge le site à intervalle régulier et note le résultat dans un CSV le montre : codes HTTP, temps de réponse, serveur qui a répondu, début et fin d'une panne.</p>
+        <h3>Prérequis</h3>
+        <ul>
+          <li>Windows PowerShell 5.1 ou PowerShell 7</li>
+          <li>Une URL à tester, idéalement une page légère ou un JSON qui indique quel serveur a répondu</li>
+        </ul>
+        <h3>Étapes</h3>
+        <ol class="steps">
+          <li>
+            <p>Adaptez l'URL et lancez la sonde. Elle est <strong>bornée</strong> (300 requêtes, puis elle s'arrête seule), horodatée en UTC et ouvre une nouvelle connexion à chaque fois (<code>-DisableKeepAlive</code>) :</p>
+<pre><code>$URL = "http://mon-site.example.com/api/node.json"
+$OUT = "$HOME\Desktop\sonde.csv"
+"utc,code,ms,serveur" | Set-Content -Path $OUT -Encoding UTF8
+for ($i = 1; $i -le 300; $i++) {
+  $t = (Get-Date).ToUniversalTime().ToString("HH:mm:ss")
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  try {
+    $r = Invoke-WebRequest -Uri $URL -UseBasicParsing -DisableKeepAlive -TimeoutSec 4
+    $id = ($r.Content | ConvertFrom-Json).instance_id
+    $line = "$t,$($r.StatusCode),$($sw.ElapsedMilliseconds),$id"
+  } catch {
+    $code = "ERR"; if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
+    $line = "$t,$code,$($sw.ElapsedMilliseconds),-"
+  }
+  $line; Add-Content -Path $OUT -Value $line
+  Start-Sleep -Milliseconds 1500
+}</code></pre>
+            <p>Si votre URL ne renvoie pas de JSON, supprimez la ligne <code>$id = …</code> et la colonne <code>serveur</code>.</p>
+          </li>
+          <li><p>Pendant qu'elle tourne, faites votre test (panne, mise à jour…) et notez l'heure UTC exacte de chaque action.</p></li>
+        </ol>
+        <h3>Vérifier</h3>
+        <p>Résumez le fichier : nombre de requêtes par code et par serveur, et la liste des erreurs avec leur heure.</p>
+<pre><code>$rows = Import-Csv "$HOME\Desktop\sonde.csv"
+$rows | Group-Object code    | Select-Object Name, Count
+$rows | Group-Object serveur | Select-Object Name, Count
+$rows | Where-Object { $_.code -ne "200" } | Format-Table utc, code, ms</code></pre>
+        <p>La durée entre la première et la dernière erreur donne le temps d'interruption réellement subi par le client.</p>
+        <h3>Pièges à éviter</h3>
+        <ul>
+          <li>N'ouvrez pas le CSV dans Excel pendant que la sonde tourne : le fichier est verrouillé et des lignes sont perdues.</li>
+          <li>Comparez toujours avec les statuts du fournisseur (cibles du load balancer, activités de l'Auto Scaling) : la sonde ne voit qu'un seul poste et un seul chemin réseau.</li>
+          <li>Restez raisonnable sur la fréquence : une sonde n'est pas un test de charge, et sur un site qui ne vous appartient pas, c'est interdit.</li>
+          <li>Notez les erreurs <strong>avant</strong> le test aussi : elles montrent le « bruit de fond » à ne pas attribuer à votre panne.</li>
+        </ul>
+      </article>
+
+      <article class="doc guide" id="guide-refresh">
+        <p class="crumb">~/guides/aws-instance-refresh</p>
+        <h2>Mettre à jour un Auto Scaling Group sans coupure</h2>
+        <div class="meta"><span>AWS</span><span>Auto Scaling</span><span>Niveau : intermédiaire</span></div>
+        <p>Changer la version du Launch Template d'un Auto Scaling Group ne modifie pas les instances déjà lancées. L'<strong>Instance Refresh</strong> les remplace une à une, en gardant toujours assez d'instances en bonne santé.</p>
+        <h3>Prérequis</h3>
+        <ul>
+          <li>Un Auto Scaling Group derrière un load balancer, avec le contrôle de santé <strong>ELB</strong> et un délai de grâce adapté au démarrage de l'application</li>
+          <li>Une nouvelle AMI prête et testée</li>
+          <li>Un maximum de l'ASG qui laisse de la place pour une instance en plus (ex. desired 2, max 3)</li>
+        </ul>
+        <h3>Étapes</h3>
+        <ol class="steps">
+          <li>
+            <p>Créez une nouvelle version du Launch Template <strong>à partir de l'ancienne</strong>, en ne changeant que l'AMI. Tous les autres réglages (SG, IMDSv2, tags, profil IAM) sont repris tels quels :</p>
+<pre><code>'{"ImageId":"ami-0123456789abcdef0"}' | Set-Content "$env:TEMP\lt.json" -Encoding ASCII
+aws ec2 create-launch-template-version --launch-template-id lt-0123456789abcdef0 `
+  --source-version 1 --version-description "R2" --launch-template-data "file://$env:TEMP\lt.json"</code></pre>
+          </li>
+          <li>
+            <p>Pointez l'ASG vers ce <strong>numéro</strong> de version, pas vers <code>$Latest</code> :</p>
+<pre><code>aws autoscaling update-auto-scaling-group --auto-scaling-group-name mon-asg `
+  --launch-template "LaunchTemplateId=lt-0123456789abcdef0,Version=2"</code></pre>
+          </li>
+          <li>
+            <p>Lancez le refresh : jamais moins de 100 % de capacité saine, jusqu'à 150 % pendant l'opération (on ajoute une instance avant d'en retirer une) :</p>
+<pre><code>'{"MinHealthyPercentage":100,"MaxHealthyPercentage":150}' | Set-Content "$env:TEMP\prefs.json" -Encoding ASCII
+aws autoscaling start-instance-refresh --auto-scaling-group-name mon-asg `
+  --strategy Rolling --preferences "file://$env:TEMP\prefs.json"</code></pre>
+          </li>
+          <li><p>Ne modifiez rien d'autre tant que le refresh tourne. Gardez une sonde active pour mesurer l'impact côté client.</p></li>
+        </ol>
+        <h3>Vérifier</h3>
+<pre><code>aws autoscaling describe-instance-refreshes --auto-scaling-group-name mon-asg `
+  --query "InstanceRefreshes[0].[Status,PercentageComplete]"
+aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names mon-asg `
+  --query "AutoScalingGroups[0].Instances[].[InstanceId,HealthStatus,LaunchTemplate.Version]"</code></pre>
+        <p>Le statut doit être <code>Successful</code>, et toutes les instances doivent être sur la nouvelle version. Lors de mon test : 286 requêtes mesurées pendant le refresh, aucune erreur.</p>
+        <h3>Pièges à éviter</h3>
+        <ul>
+          <li>Avec <code>$Latest</code>, une version créée par erreur partirait en production au prochain lancement : utilisez un numéro.</li>
+          <li>Si le maximum de l'ASG ne laisse aucune place, le refresh ne peut pas ajouter d'instance avant d'en retirer une.</li>
+          <li>Avec le contrôle de santé EC2 seul, une instance dont l'application ne démarre pas serait comptée comme saine.</li>
+          <li>En cas de problème, le refresh peut être annulé (<code>cancel-instance-refresh</code>) ou ramené à l'ancienne configuration (<code>rollback-instance-refresh</code>).</li>
+          <li>Gardez l'ancienne AMI jusqu'à la fin des vérifications : c'est votre retour arrière.</li>
+        </ul>
+      </article>
+
+      <article class="doc guide" id="guide-nettoyage-aws">
+        <p class="crumb">~/guides/aws-nettoyage</p>
+        <h2>Nettoyer un labo AWS sans rien oublier</h2>
+        <div class="meta"><span>AWS</span><span>Coûts</span><span>Niveau : intermédiaire</span></div>
+        <p>À la fin d'un labo, une ressource oubliée continue de coûter : un disque, un snapshot, un load balancer. L'ordre de suppression compte, et la vérification finale se fait <strong>ID par ID</strong>.</p>
+        <h3>Prérequis</h3>
+        <ul>
+          <li>Un inventaire des ressources créées, avec leurs IDs (idéalement tenu au fil du labo)</li>
+          <li>Des tags posés à la création (ex. <code>Owner</code>, <code>Lab</code>) pour délimiter le périmètre</li>
+          <li>Vos preuves et captures sauvegardées avant de commencer</li>
+        </ul>
+        <h3>Étapes</h3>
+        <ol class="steps">
+          <li>
+            <p>Faites l'inventaire en lecture seule, en croisant <strong>deux</strong> tags pour ne pas attraper d'autres projets :</p>
+<pre><code>aws resourcegroupstaggingapi get-resources `
+  --tag-filters "Key=Owner,Values=moi" "Key=Lab,Values=lab01" `
+  --query "ResourceTagMappingList[].ResourceARN"</code></pre>
+          </li>
+          <li>
+            <p>Neutralisez d'abord ce qui recrée des ressources : passez l'Auto Scaling Group à 0, attendez qu'il ait terminé ses instances, puis supprimez-le.</p>
+<pre><code>aws autoscaling update-auto-scaling-group --auto-scaling-group-name mon-asg `
+  --min-size 0 --desired-capacity 0 --max-size 0
+aws autoscaling delete-auto-scaling-group --auto-scaling-group-name mon-asg</code></pre>
+          </li>
+          <li><p>Supprimez ensuite le listener, le load balancer (<code>aws elbv2 wait load-balancers-deleted</code>), le target group, puis le Launch Template.</p></li>
+          <li><p>Terminez les instances restantes, puis supprimez les volumes EBS détachés (ceux qui n'ont pas <code>DeleteOnTermination</code>).</p></li>
+          <li>
+            <p>Dé-enregistrez les AMI, <strong>puis</strong> supprimez leurs snapshots : le dé-enregistrement seul les laisse en place.</p>
+<pre><code>aws ec2 deregister-image --image-id ami-0123456789abcdef0
+aws ec2 delete-snapshot --snapshot-id snap-0123456789abcdef0</code></pre>
+          </li>
+          <li><p>Supprimez les Security Groups en dernier, en commençant par ceux dont les règles en référencent d'autres. Libérez les Elastic IP s'il y en a.</p></li>
+        </ol>
+        <h3>Vérifier</h3>
+        <p>Interrogez chaque ID de l'inventaire : la réponse attendue est <code>NotFound</code>, ou <code>terminated</code> pour les instances.</p>
+<pre><code>aws ec2 describe-volumes --volume-ids vol-0123456789abcdef0
+aws ec2 describe-snapshots --snapshot-ids snap-0123456789abcdef0
+aws ec2 describe-security-groups --group-ids sg-0123456789abcdef0</code></pre>
+        <h3>Pièges à éviter</h3>
+        <ul>
+          <li>Terminer les instances avant de neutraliser l'Auto Scaling Group : il les recrée aussitôt.</li>
+          <li>Se fier aux seuls tags : un tag trop large attrape d'autres projets, certains services n'apparaissent pas dans l'API de tags, et celle-ci peut lister des ressources déjà supprimées pendant un moment.</li>
+          <li>Supprimer le réseau partagé : le VPC, les subnets, la passerelle Internet et les routes communs ne vous appartiennent pas.</li>
+          <li>Arrêter au lieu de supprimer : une instance arrêtée garde ses disques, qui restent facturés.</li>
+          <li>Oublier une région : vérifiez chaque région utilisée pendant le labo.</li>
+        </ul>
+      </article>
+
+
       <!-- JML -->
       <article class="doc" id="jml">
         <p class="crumb">~/notes/jml</p>
@@ -852,6 +1059,40 @@ Get-MgUser -Top 5 | Select-Object DisplayName, UserPrincipalName</code></pre>
         <ul class="tags"><li>Cloudflare Tunnel</li><li>cloudflared</li><li>Proxmox LXC</li><li>DNS</li></ul>
       </article>
 
+      <!-- AWS HAUTE DISPONIBILITE -->
+      <article class="doc" id="aws-ha">
+        <p class="crumb">~/notes/aws-haute-disponibilite</p>
+        <h2>Haute disponibilité sur AWS : ALB et Auto Scaling</h2>
+        <div class="meta"><span class="status done">Terminé</span><span>Décembre 2026</span><span>CTF de spécialisation cloud, IFAPME</span></div>
+        <h3>Contexte</h3>
+        <p>Un CTF en 8 missions, dans une seule région AWS (Milan). Chaque mission ajoute une brique à l'infrastructure, et chaque étape doit être prouvée par des captures et des mesures, pas seulement configurée.</p>
+        <h3>Ce que j'ai construit</h3>
+        <ul>
+          <li>Une instance EC2 « modèle » sécurisée : IMDSv2 obligatoire, disque gp3 chiffré, SSH et HTTP ouverts à ma seule adresse IP</li>
+          <li>Une petite station web NGINX qui lit sa propre identité (ID, zone, IP) via IMDSv2 à chaque démarrage, avec une URL <code>/healthz</code> pour les contrôles de santé</li>
+          <li>Un disque de données EBS : snapshot cohérent (<code>xfs_freeze</code>), restauration sans perte, extension à chaud (<code>xfs_growfs</code>), preuve par empreintes sha256</li>
+          <li>Une AMI nettoyée (aucune clé, aucun historique, aucune trace de connexion) et un Launch Template versionné</li>
+          <li>Un Application Load Balancer sur deux zones de disponibilité, un Auto Scaling Group (2 instances, max 3) avec contrôle de santé ELB ; les serveurs ne sont joignables que via le load balancer</li>
+        </ul>
+        <h3>Les tests et leurs résultats</h3>
+        <ul>
+          <li><strong>Répartition :</strong> 40 requêtes, 40 réponses 200, alternance parfaite entre les deux zones.</li>
+          <li><strong>Panne provoquée :</strong> arrêt du service web sur un serveur, la machine restant allumée. Le load balancer l'a retiré en environ 20 secondes, l'Auto Scaling Group l'a remplacé seul. Côté client : 6 requêtes en échec sur environ 18 secondes, service rétabli en environ 21 secondes, capacité complète en environ 2 minutes.</li>
+          <li><strong>Mise à jour R1 vers R2 :</strong> Instance Refresh (100 % minimum, 150 % maximum) : 286 requêtes mesurées, aucune erreur.</li>
+          <li><strong>Nettoyage :</strong> suppression dans l'ordre des dépendances, puis audit ID par ID : plus aucune ressource du labo, réseau partagé intact.</li>
+        </ul>
+        <h3>Problèmes rencontrés</h3>
+        <ul>
+          <li>Une mission renvoyée : l'audit automatique passait par SSM, et l'instance n'avait pas de rôle IAM. Corrigé en associant un profil d'instance.</li>
+          <li>Le premier clone héritait de l'historique de connexion du modèle : j'ai nettoyé ces traces avant la deuxième AMI, et vérifié sur un clone.</li>
+          <li>Mon adresse IP publique a changé pendant la nuit : SSH bloqué. J'ai modifié les règles /32 existantes au lieu d'élargir l'accès.</li>
+          <li>Pendant le nettoyage, le tag <code>Owner</code> attrapait aussi des ressources d'autres labos : périmètre resserré avec un second tag et vérification par ID.</li>
+        </ul>
+        <h3>Ce que j'en retiens</h3>
+        <p>« L'instance tourne » ne veut pas dire « le service fonctionne ». On mesure ce que vit l'utilisateur, on garde un inventaire par ID du début à la fin, et on termine un labo en prouvant qu'il ne reste rien. Les procédures réutilisables sont dans les guides : <a href="#guide-imdsv2">IMDSv2</a>, <a href="#guide-sonde">sonde de disponibilité</a>, <a href="#guide-refresh">Instance Refresh</a> et <a href="#guide-nettoyage-aws">nettoyage d'un labo</a>.</p>
+        <ul class="tags"><li>AWS EC2</li><li>EBS</li><li>AMI</li><li>Launch Template</li><li>ALB</li><li>Auto Scaling</li><li>AWS CLI</li><li>PowerShell</li><li>NGINX</li></ul>
+      </article>
+
       <!-- ARCHIVES : GUACAMOLE -->
       <article class="doc" id="guacamole">
         <p class="crumb">~/archives/guacamole</p>
@@ -923,6 +1164,17 @@ Get-MgUser -Top 5 | Select-Object DisplayName, UserPrincipalName</code></pre>
         <h2>Astuces</h2>
         <p class="desc">Bonnes pratiques tirées de mes projets et de mes labos.</p>
         <div class="tips">
+          <div class="tip">
+            <h3>Dé-enregistrer une AMI ne supprime pas ses snapshots</h3>
+            <p class="topic">AWS</p>
+            <p>Après <code>deregister-image</code>, les snapshots qui contenaient les disques de l'AMI sont toujours là, et toujours facturés. Je les supprime ensuite un par un, après avoir vérifié qu'aucune autre AMI ne les utilise.</p>
+          </div>
+          <div class="tip">
+            <h3>« timed out » ou « connection refused » ?</h3>
+            <p class="topic">Réseau</p>
+            <p><em>Timed out</em> : aucune réponse, quelque chose bloque en chemin (pare-feu, Security Group, route). <em>Connection refused</em> : la machine répond, mais aucun service n'écoute sur ce port. Si un SSH qui marchait hier expire aujourd'hui, je vérifie d'abord si mon adresse IP publique a changé.</p>
+<pre><code>(Invoke-RestMethod https://checkip.amazonaws.com).Trim()</code></pre>
+          </div>
           <div class="tip">
             <h3>Vérifier ce qu'on commite avant de pousser</h3>
             <p class="topic">Git</p>
@@ -1065,7 +1317,7 @@ cmd.Parameters.AddWithValue("@nom", saisieUtilisateur);</code></pre>
         </details>
 
         <details class="gloss-group">
-          <summary><span>Cloud et AWS <small>20 termes</small></span></summary>
+          <summary><span>Cloud et AWS <small>31 termes</small></span></summary>
           <dl class="gloss">
             <dt>IaaS</dt><dd>Le fournisseur gère le matériel et la virtualisation ; le client gère l'OS, les applications et les données. Ex : AWS EC2.</dd>
             <dt>PaaS</dt><dd>Le fournisseur gère aussi l'OS ; le client se concentre sur son application. Ex : Azure App Service.</dd>
@@ -1087,6 +1339,17 @@ cmd.Parameters.AddWithValue("@nom", saisieUtilisateur);</code></pre>
             <dt>CloudWatch</dt><dd>Service AWS de métriques, d'alertes et de logs.</dd>
             <dt>CloudTrail</dt><dd>Journal de toutes les actions effectuées sur un compte AWS : qui a fait quoi, et quand.</dd>
             <dt>Pay-as-you-go</dt><dd>Facturation à l'usage, sans engagement.</dd>
+            <dt>AMI</dt><dd>Amazon Machine Image : modèle de disque système et de configuration, à partir duquel on lance des instances identiques.</dd>
+            <dt>Launch Template</dt><dd>Recette de lancement d'une instance (AMI, type, Security Group, rôle IAM, options, tags), versionnée : v1, v2…</dd>
+            <dt>IMDSv2</dt><dd>Version sécurisée du service de métadonnées d'une instance EC2 : un jeton de session est obligatoire pour lire les informations.</dd>
+            <dt>EBS</dt><dd>Disque réseau attaché à une instance EC2. Il appartient à une seule zone de disponibilité.</dd>
+            <dt>Snapshot EBS</dt><dd>Copie d'un disque EBS à un instant donné, stockée au niveau de la région et incrémentale.</dd>
+            <dt>Target Group</dt><dd>Liste des serveurs vers lesquels un load balancer envoie le trafic, avec ses règles de contrôle de santé.</dd>
+            <dt>Health check</dt><dd>Contrôle régulier d'une URL (ex. <code>/healthz</code>) pour savoir si un serveur répond correctement.</dd>
+            <dt>Auto Scaling Group</dt><dd>Groupe qui maintient automatiquement un nombre d'instances (minimum, souhaité, maximum) et remplace celles qui tombent en panne.</dd>
+            <dt>Instance Refresh</dt><dd>Remplacement progressif des instances d'un Auto Scaling Group, en gardant une capacité minimale en bonne santé.</dd>
+            <dt>RTO</dt><dd>Recovery Time Objective : durée maximale acceptable pour rétablir un service après une panne.</dd>
+            <dt>RPO</dt><dd>Recovery Point Objective : quantité maximale de données qu'on accepte de perdre, exprimée en temps.</dd>
           </dl>
         </details>
 
